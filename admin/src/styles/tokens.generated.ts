@@ -5,78 +5,78 @@
  */
 
 export const tokens = {
-  // ── Neutros (fríos, con sesgo hacia el azul de marca) ──
-  '--color-neutral-50': '#F8FAFC',
-  '--color-neutral-100': '#F1F5F9',
-  '--color-neutral-200': '#E2E8F0',
-  '--color-neutral-300': '#CBD5E1',
-  '--color-neutral-400': '#94A3B8',
-  '--color-neutral-500': '#64748B',
-  '--color-neutral-600': '#475569',
-  '--color-neutral-700': '#334155',
-  '--color-neutral-800': '#1E293B',
-  '--color-neutral-900': '#0F172A',
+  // ── Neutros (papel a grafito) ──
+  '--color-neutral-50': '#FAF6EC',
+  '--color-neutral-100': '#EFE8D6',
+  '--color-neutral-200': '#E2DAC4',
+  '--color-neutral-300': '#C9BFA6',
+  '--color-neutral-400': '#8A826D',
+  '--color-neutral-500': '#5A5F66',
+  '--color-neutral-600': '#454A52',
+  '--color-neutral-700': '#33373D',
+  '--color-neutral-800': '#22252B',
+  '--color-neutral-900': '#181A1E',
 
   // ── Superficies ──
-  '--color-bg-app': '#F8FAFC',
-  '--color-bg-surface': '#FFFFFF',
-  '--color-bg-sunken': '#F1F5F9',
-  '--color-bg-overlay': 'rgba(15, 23, 42, 0.45)',
-  '--color-border': '#E2E8F0',
-  '--color-border-strong': '#CBD5E1',
+  '--color-bg-app': '#FAF6EC',
+  '--color-bg-surface': '#FFFDF7',
+  '--color-bg-sunken': '#EFE8D6',
+  '--color-bg-overlay': 'rgba(34, 37, 43, 0.45)',
+  '--color-border': '#E2DAC4',
+  '--color-border-strong': '#8A826D',
 
   // ── Texto ──
-  '--color-text-primary': '#0F172A',
-  '--color-text-secondary': '#475569',
-  '--color-text-muted': '#64748B',
-  '--color-text-on-brand': '#FFFFFF',
-  '--color-text-on-dark': '#F8FAFC',
+  '--color-text-primary': '#22252B',
+  '--color-text-secondary': '#454A52',
+  '--color-text-muted': '#5A5F66',
+  '--color-text-on-brand': '#FFFDF7',
+  '--color-text-on-dark': '#FAF6EC',
 
-  // ── Marca ──
-  '--color-brand-bg': '#E6F1FA',
-  '--color-brand-fg': '#005CA8',
-  '--color-brand-solid': '#0072CE',
-  '--color-brand-solid-hover': '#005CA8',
-  '--color-sidebar-bg': '#0F172A',
-  '--color-sidebar-active': '#1E293B',
-  '--color-focus-ring': '#0072CE',
+  // ── Marca: tinta azul ──
+  '--color-brand-bg': '#DCE7F7',
+  '--color-brand-fg': '#17407A',
+  '--color-brand-solid': '#17407A',
+  '--color-brand-solid-hover': '#102E5A',
+  '--color-sidebar-bg': '#22252B',
+  '--color-sidebar-active': '#33373D',
+  '--color-focus-ring': '#17407A',
 
-  // ── Nivel de comprensión (rampa ordenada) ──
-  '--color-literal-bg': '#E0F2FE',
-  '--color-literal-fg': '#075985',
-  '--color-literal-solid': '#0284C7',
-  '--color-inferential-bg': '#E0E7FF',
-  '--color-inferential-fg': '#3730A3',
-  '--color-inferential-solid': '#4F46E5',
-  '--color-critical-bg': '#FAE8FF',
-  '--color-critical-fg': '#701A75',
-  '--color-critical-solid': '#A21CAF',
+  // ── Nivel de comprensión: resaltadores. Nunca se distingue solo por color: lleva forma y etiqueta (WCAG 1.4.1) ──
+  '--color-literal-bg': '#FFE680',
+  '--color-literal-fg': '#4A3600',
+  '--color-literal-solid': '#8A6400',
+  '--color-inferential-bg': '#CFEFF2',
+  '--color-inferential-fg': '#0A4F5C',
+  '--color-inferential-solid': '#0B7285',
+  '--color-critical-bg': '#FBD5E6',
+  '--color-critical-fg': '#7D1148',
+  '--color-critical-solid': '#B3216B',
 
-  // ── Estado de flujo editorial ──
-  '--color-success-bg': '#DCFCE7',
-  '--color-success-fg': '#166534',
-  '--color-success-solid': '#16A34A',
-  '--color-pending-bg': '#FEF3C7',
-  '--color-pending-bg-hover': '#FDE68A',
-  '--color-pending-fg': '#854D0E',
-  '--color-pending-solid': '#B45309',
-  '--color-danger-bg': '#FEE2E2',
-  '--color-danger-fg': '#991B1B',
-  '--color-danger-solid': '#DC2626',
-  '--color-danger-solid-hover': '#B91C1C',
+  // ── Estado de flujo editorial. «Pendiente/revisar» es naranja quemado; el rojo solo existe para acciones destructivas ──
+  '--color-success-bg': '#D8EFD3',
+  '--color-success-fg': '#1F4D26',
+  '--color-success-solid': '#2E6B34',
+  '--color-pending-bg': '#FFE3BF',
+  '--color-pending-bg-hover': '#FFD79E',
+  '--color-pending-fg': '#6B3300',
+  '--color-pending-solid': '#9A4D00',
+  '--color-danger-bg': '#FADAD6',
+  '--color-danger-fg': '#8A1C14',
+  '--color-danger-solid': '#B3261E',
+  '--color-danger-solid-hover': '#8A1C14',
 
   // ── Estado de lectura ──
-  '--color-status-draft-bg': '#F1F5F9',
-  '--color-status-draft-fg': '#475569',
-  '--color-status-archived-bg': '#E7E5E4',
-  '--color-status-archived-fg': '#57534E',
+  '--color-status-draft-bg': '#EFE8D6',
+  '--color-status-draft-fg': '#454A52',
+  '--color-status-archived-bg': '#E2DAC4',
+  '--color-status-archived-fg': '#454A52',
 
-  // ── Nivel de progresión del estudiante (solo gráficas) ──
-  '--color-level-beginner': '#64748B',
-  '--color-level-intermediate': '#0F766E',
-  '--color-level-advanced': '#1D4ED8',
-  '--color-level-expert': '#7E22CE',
-  '--color-level-supreme': '#B45309',
+  // ── Nivel de progresión (solo gráficas): cinco pasos de grafito. Sin color propio: se leen por etiqueta y por patrón de relleno ──
+  '--color-level-beginner': '#8A826D',
+  '--color-level-intermediate': '#5A5F66',
+  '--color-level-advanced': '#454A52',
+  '--color-level-expert': '#33373D',
+  '--color-level-supreme': '#22252B',
 
   // ── Radios ──
   '--radius-sm': '4px',
@@ -84,10 +84,10 @@ export const tokens = {
   '--radius-lg': '8px',
   '--radius-xl': '12px',
 
-  // ── Sombras ──
-  '--shadow-sm': '0 1px 2px rgba(15, 23, 42, 0.06)',
-  '--shadow-md': '0 4px 12px rgba(15, 23, 42, 0.08)',
-  '--shadow-lg': '0 12px 32px rgba(15, 23, 42, 0.16)',
+  // ── Sombras (grafito, discretas) ──
+  '--shadow-sm': '0 1px 2px rgba(34, 37, 43, 0.08)',
+  '--shadow-md': '0 4px 12px rgba(34, 37, 43, 0.1)',
+  '--shadow-lg': '0 12px 32px rgba(34, 37, 43, 0.18)',
 
   // ── Espaciado ──
   '--space-1': '4px',
@@ -96,4 +96,28 @@ export const tokens = {
   '--space-4': '16px',
   '--space-5': '24px',
   '--space-6': '32px',
+
+  // ── Tipografía. Atkinson para todo el texto; Patrick Hand solo en títulos de página y estados vacíos, nunca en lectura, preguntas ni etiquetas de nivel. Atkinson estática solo tiene 400 y 700 ──
+  '--font-text': '\'Atkinson Hyperlegible\', \'Segoe UI\', system-ui, sans-serif',
+  '--font-display': '\'Patrick Hand\', \'Segoe Print\', \'Bradley Hand\', cursive',
+  '--weight-regular': '400',
+  '--weight-bold': '700',
+  '--text-xs': '0.75rem',
+  '--text-sm': '0.8125rem',
+  '--text-md': '0.875rem',
+  '--text-base': '1rem',
+  '--text-lg': '1.125rem',
+  '--text-xl': '1.25rem',
+  '--text-2xl': '1.5rem',
+  '--text-3xl': '1.75rem',
+  '--leading-tight': '1.3',
+  '--leading-normal': '1.5',
+  '--leading-relaxed': '1.6',
+
+  // ── Movimiento: breve y omitible (respeta «reducir movimiento»). Nada premia velocidad ──
+  '--duration-fast': '120ms',
+  '--duration-base': '220ms',
+  '--duration-slow': '320ms',
+  '--ease-standard': 'cubic-bezier(0.4, 0, 0.2, 1)',
+  '--ease-out': 'cubic-bezier(0, 0, 0.2, 1)',
 } as const;

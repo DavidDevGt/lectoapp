@@ -89,260 +89,316 @@
         "$value": "#7C3AED",
         "$type": "color"
       }
+    },
+    "paper": {
+      "$value": "#FFFDF7",
+      "$type": "color",
+      "$description": "La hoja: superficie de tarjetas y texto sobre marca."
+    },
+    "neutral": {
+      "50": {
+        "$value": "#FAF6EC",
+        "$type": "color",
+        "$description": "Papel (fondo de app)"
+      },
+      "100": {
+        "$value": "#EFE8D6",
+        "$type": "color",
+        "$description": "Cartulina (zona hundida)"
+      },
+      "200": {
+        "$value": "#E2DAC4",
+        "$type": "color"
+      },
+      "300": {
+        "$value": "#C9BFA6",
+        "$type": "color",
+        "$description": "Línea de margen: decorativa, no transmite información"
+      },
+      "400": {
+        "$value": "#8A826D",
+        "$type": "color",
+        "$description": "Borde de control: 3,54:1 sobre papel y 3,76:1 sobre la hoja"
+      },
+      "500": {
+        "$value": "#5A5F66",
+        "$type": "color",
+        "$description": "Texto de ayuda"
+      },
+      "600": {
+        "$value": "#454A52",
+        "$type": "color",
+        "$description": "Texto secundario y grafito de progresión"
+      },
+      "700": {
+        "$value": "#33373D",
+        "$type": "color"
+      },
+      "800": {
+        "$value": "#22252B",
+        "$type": "color",
+        "$description": "Grafito: texto principal"
+      },
+      "900": {
+        "$value": "#181A1E",
+        "$type": "color"
+      },
+      "$description": "Rampa neutra de MARGEN: del papel cálido al grafito. 400 es el borde de controles (3:1 sobre papel)."
     }
   },
   "admin": {
     "$description": "Tokens del panel de administración (CSS custom properties). El nombre del token es la clave sin el prefijo \"--\".",
     "_neutros": {
-      "$description": "Neutros (fríos, con sesgo hacia el azul de marca)",
+      "$description": "Neutros (papel a grafito)",
       "color-neutral-50": {
-        "$value": "{core.slate.50}",
+        "$value": "{core.neutral.50}",
         "$type": "color"
       },
       "color-neutral-100": {
-        "$value": "{core.slate.100}",
+        "$value": "{core.neutral.100}",
         "$type": "color"
       },
       "color-neutral-200": {
-        "$value": "{core.slate.200}",
+        "$value": "{core.neutral.200}",
         "$type": "color"
       },
       "color-neutral-300": {
-        "$value": "{core.slate.300}",
+        "$value": "{core.neutral.300}",
         "$type": "color"
       },
       "color-neutral-400": {
-        "$value": "{core.slate.400}",
+        "$value": "{core.neutral.400}",
         "$type": "color"
       },
       "color-neutral-500": {
-        "$value": "{core.slate.500}",
+        "$value": "{core.neutral.500}",
         "$type": "color"
       },
       "color-neutral-600": {
-        "$value": "{core.slate.600}",
+        "$value": "{core.neutral.600}",
         "$type": "color"
       },
       "color-neutral-700": {
-        "$value": "{core.slate.700}",
+        "$value": "{core.neutral.700}",
         "$type": "color"
       },
       "color-neutral-800": {
-        "$value": "{core.slate.800}",
+        "$value": "{core.neutral.800}",
         "$type": "color"
       },
       "color-neutral-900": {
-        "$value": "{core.slate.900}",
+        "$value": "{core.neutral.900}",
         "$type": "color"
       }
     },
     "_superficies": {
       "$description": "Superficies",
       "color-bg-app": {
-        "$value": "{core.slate.50}",
+        "$value": "{core.neutral.50}",
         "$type": "color"
       },
       "color-bg-surface": {
-        "$value": "{core.white}",
+        "$value": "{core.paper}",
         "$type": "color"
       },
       "color-bg-sunken": {
-        "$value": "{core.slate.100}",
+        "$value": "{core.neutral.100}",
         "$type": "color"
       },
       "color-bg-overlay": {
-        "$value": "rgba(15, 23, 42, 0.45)",
+        "$value": "rgba(34, 37, 43, 0.45)",
         "$type": "color"
       },
       "color-border": {
-        "$value": "{core.slate.200}",
-        "$type": "color"
+        "$value": "{core.neutral.200}",
+        "$type": "color",
+        "$description": "Separador decorativo (no identifica un control)"
       },
       "color-border-strong": {
-        "$value": "{core.slate.300}",
-        "$type": "color"
+        "$value": "{core.neutral.400}",
+        "$type": "color",
+        "$description": "Borde de control: cumple 3:1 (WCAG 1.4.11)"
       }
     },
     "_texto": {
       "$description": "Texto",
       "color-text-primary": {
-        "$value": "{core.slate.900}",
+        "$value": "{core.neutral.800}",
         "$type": "color"
       },
       "color-text-secondary": {
-        "$value": "{core.slate.600}",
+        "$value": "{core.neutral.600}",
         "$type": "color"
       },
       "color-text-muted": {
-        "$value": "{core.slate.500}",
+        "$value": "{core.neutral.500}",
         "$type": "color"
       },
       "color-text-on-brand": {
-        "$value": "{core.white}",
+        "$value": "{core.paper}",
         "$type": "color"
       },
       "color-text-on-dark": {
-        "$value": "{core.slate.50}",
+        "$value": "{core.neutral.50}",
         "$type": "color"
       }
     },
     "_marca": {
-      "$description": "Marca",
+      "$description": "Marca: tinta azul",
       "color-brand-bg": {
-        "$value": "#E6F1FA",
+        "$value": "#DCE7F7",
         "$type": "color"
       },
       "color-brand-fg": {
-        "$value": "#005CA8",
+        "$value": "#17407A",
         "$type": "color"
       },
       "color-brand-solid": {
-        "$value": "#0072CE",
-        "$type": "color",
-        "$description": "#0072CE es el único de los dos azules propuestos que supera AA sobre blanco."
+        "$value": "#17407A",
+        "$type": "color"
       },
       "color-brand-solid-hover": {
-        "$value": "#005CA8",
+        "$value": "#102E5A",
         "$type": "color"
       },
       "color-sidebar-bg": {
-        "$value": "{core.slate.900}",
+        "$value": "{core.neutral.800}",
         "$type": "color"
       },
       "color-sidebar-active": {
-        "$value": "{core.slate.800}",
+        "$value": "{core.neutral.700}",
         "$type": "color"
       },
       "color-focus-ring": {
-        "$value": "#0072CE",
+        "$value": "#17407A",
         "$type": "color"
       }
     },
     "_comprension": {
-      "$description": "Nivel de comprensión (rampa ordenada)",
+      "$description": "Nivel de comprensión: resaltadores. Nunca se distingue solo por color: lleva forma y etiqueta (WCAG 1.4.1)",
       "color-literal-bg": {
-        "$value": "#E0F2FE",
+        "$value": "#FFE680",
         "$type": "color"
       },
       "color-literal-fg": {
-        "$value": "#075985",
+        "$value": "#4A3600",
         "$type": "color"
       },
       "color-literal-solid": {
-        "$value": "#0284C7",
+        "$value": "#8A6400",
         "$type": "color"
       },
       "color-inferential-bg": {
-        "$value": "#E0E7FF",
+        "$value": "#CFEFF2",
         "$type": "color"
       },
       "color-inferential-fg": {
-        "$value": "#3730A3",
+        "$value": "#0A4F5C",
         "$type": "color"
       },
       "color-inferential-solid": {
-        "$value": "#4F46E5",
+        "$value": "#0B7285",
         "$type": "color"
       },
       "color-critical-bg": {
-        "$value": "#FAE8FF",
+        "$value": "#FBD5E6",
         "$type": "color"
       },
       "color-critical-fg": {
-        "$value": "#701A75",
+        "$value": "#7D1148",
         "$type": "color"
       },
       "color-critical-solid": {
-        "$value": "#A21CAF",
+        "$value": "#B3216B",
         "$type": "color"
       }
     },
     "_flujo": {
-      "$description": "Estado de flujo editorial",
+      "$description": "Estado de flujo editorial. «Pendiente/revisar» es naranja quemado; el rojo solo existe para acciones destructivas",
       "color-success-bg": {
-        "$value": "#DCFCE7",
+        "$value": "#D8EFD3",
         "$type": "color"
       },
       "color-success-fg": {
-        "$value": "#166534",
+        "$value": "#1F4D26",
         "$type": "color"
       },
       "color-success-solid": {
-        "$value": "#16A34A",
+        "$value": "#2E6B34",
         "$type": "color"
       },
       "color-pending-bg": {
-        "$value": "#FEF3C7",
+        "$value": "#FFE3BF",
         "$type": "color"
       },
       "color-pending-bg-hover": {
-        "$value": "#FDE68A",
+        "$value": "#FFD79E",
         "$type": "color"
       },
       "color-pending-fg": {
-        "$value": "#854D0E",
+        "$value": "#6B3300",
         "$type": "color"
       },
       "color-pending-solid": {
-        "$value": "#B45309",
+        "$value": "#9A4D00",
         "$type": "color"
       },
       "color-danger-bg": {
-        "$value": "#FEE2E2",
+        "$value": "#FADAD6",
         "$type": "color"
       },
       "color-danger-fg": {
-        "$value": "#991B1B",
+        "$value": "#8A1C14",
         "$type": "color"
       },
       "color-danger-solid": {
-        "$value": "#DC2626",
+        "$value": "#B3261E",
         "$type": "color"
       },
       "color-danger-solid-hover": {
-        "$value": "#B91C1C",
+        "$value": "#8A1C14",
         "$type": "color"
       }
     },
     "_lectura": {
       "$description": "Estado de lectura",
       "color-status-draft-bg": {
-        "$value": "#F1F5F9",
+        "$value": "{core.neutral.100}",
         "$type": "color"
       },
       "color-status-draft-fg": {
-        "$value": "#475569",
+        "$value": "{core.neutral.600}",
         "$type": "color"
       },
       "color-status-archived-bg": {
-        "$value": "#E7E5E4",
+        "$value": "{core.neutral.200}",
         "$type": "color"
       },
       "color-status-archived-fg": {
-        "$value": "#57534E",
+        "$value": "{core.neutral.600}",
         "$type": "color"
       }
     },
     "_progresion": {
-      "$description": "Nivel de progresión del estudiante (solo gráficas)",
+      "$description": "Nivel de progresión (solo gráficas): cinco pasos de grafito. Sin color propio: se leen por etiqueta y por patrón de relleno",
       "color-level-beginner": {
-        "$value": "#64748B",
+        "$value": "{core.neutral.400}",
         "$type": "color"
       },
       "color-level-intermediate": {
-        "$value": "#0F766E",
+        "$value": "{core.neutral.500}",
         "$type": "color"
       },
       "color-level-advanced": {
-        "$value": "#1D4ED8",
+        "$value": "{core.neutral.600}",
         "$type": "color"
       },
       "color-level-expert": {
-        "$value": "#7E22CE",
+        "$value": "{core.neutral.700}",
         "$type": "color"
       },
       "color-level-supreme": {
-        "$value": "#B45309",
+        "$value": "{core.neutral.800}",
         "$type": "color"
       }
     },
@@ -366,17 +422,17 @@
       }
     },
     "_sombras": {
-      "$description": "Sombras",
+      "$description": "Sombras (grafito, discretas)",
       "shadow-sm": {
-        "$value": "0 1px 2px rgba(15, 23, 42, 0.06)",
+        "$value": "0 1px 2px rgba(34, 37, 43, 0.08)",
         "$type": "shadow"
       },
       "shadow-md": {
-        "$value": "0 4px 12px rgba(15, 23, 42, 0.08)",
+        "$value": "0 4px 12px rgba(34, 37, 43, 0.1)",
         "$type": "shadow"
       },
       "shadow-lg": {
-        "$value": "0 12px 32px rgba(15, 23, 42, 0.16)",
+        "$value": "0 12px 32px rgba(34, 37, 43, 0.18)",
         "$type": "shadow"
       }
     },
@@ -406,54 +462,133 @@
         "$value": "32px",
         "$type": "dimension"
       }
+    },
+    "_tipografia": {
+      "$description": "Tipografía. Atkinson para todo el texto; Patrick Hand solo en títulos de página y estados vacíos, nunca en lectura, preguntas ni etiquetas de nivel. Atkinson estática solo tiene 400 y 700",
+      "font-text": {
+        "$value": "'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
+        "$type": "fontFamily"
+      },
+      "font-display": {
+        "$value": "'Patrick Hand', 'Segoe Print', 'Bradley Hand', cursive",
+        "$type": "fontFamily"
+      },
+      "weight-regular": {
+        "$value": "400",
+        "$type": "fontWeight"
+      },
+      "weight-bold": {
+        "$value": "700",
+        "$type": "fontWeight"
+      },
+      "text-xs": {
+        "$value": "0.75rem",
+        "$type": "dimension"
+      },
+      "text-sm": {
+        "$value": "0.8125rem",
+        "$type": "dimension"
+      },
+      "text-md": {
+        "$value": "0.875rem",
+        "$type": "dimension"
+      },
+      "text-base": {
+        "$value": "1rem",
+        "$type": "dimension"
+      },
+      "text-lg": {
+        "$value": "1.125rem",
+        "$type": "dimension"
+      },
+      "text-xl": {
+        "$value": "1.25rem",
+        "$type": "dimension"
+      },
+      "text-2xl": {
+        "$value": "1.5rem",
+        "$type": "dimension"
+      },
+      "text-3xl": {
+        "$value": "1.75rem",
+        "$type": "dimension"
+      },
+      "leading-tight": {
+        "$value": "1.3",
+        "$type": "number"
+      },
+      "leading-normal": {
+        "$value": "1.5",
+        "$type": "number"
+      },
+      "leading-relaxed": {
+        "$value": "1.6",
+        "$type": "number"
+      }
+    },
+    "_movimiento": {
+      "$description": "Movimiento: breve y omitible (respeta «reducir movimiento»). Nada premia velocidad",
+      "duration-fast": {
+        "$value": "120ms",
+        "$type": "duration"
+      },
+      "duration-base": {
+        "$value": "220ms",
+        "$type": "duration"
+      },
+      "duration-slow": {
+        "$value": "320ms",
+        "$type": "duration"
+      },
+      "ease-standard": {
+        "$value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "$type": "cubicBezier"
+      },
+      "ease-out": {
+        "$value": "cubic-bezier(0, 0, 0.2, 1)",
+        "$type": "cubicBezier"
+      }
     }
   },
   "mobile": {
     "$description": "Tokens de la app móvil. Cada subgrupo se exporta con ese nombre desde mobile/src/theme/tokens.generated.ts.",
     "colors": {
       "_marca": {
-        "$description": "Marca principal (azul Guatemala e índigo gamificado)",
+        "$description": "Marca: tinta azul de bolígrafo",
         "brandPrimary": {
-          "$value": "#2563EB",
+          "$value": "#17407A",
           "$type": "color"
         },
         "brandHover": {
-          "$value": "#1D4ED8",
+          "$value": "#102E5A",
           "$type": "color"
         },
         "brandBg": {
-          "$value": "#EFF6FF",
-          "$type": "color"
+          "$value": "#DCE7F7",
+          "$type": "color",
+          "$description": "Fondo suave de marca (chips activos)"
         },
         "brandFg": {
-          "$value": "#1E40AF",
+          "$value": "#17407A",
           "$type": "color"
         },
         "brandLightText": {
-          "$value": "#DBEAFE",
+          "$value": "#B7CCEB",
           "$type": "color",
           "$description": "Solo para bordes y divisores sobre fondos de marca claros: contraste insuficiente para texto."
         },
         "textOnBrandMuted": {
-          "$value": "#EFF6FF",
+          "$value": "#DCE7F7",
           "$type": "color",
-          "$description": "Texto secundario legible sobre brandPrimary (4.75:1)."
-        },
-        "brandGradientStart": {
-          "$value": "#3B82F6",
-          "$type": "color"
-        },
-        "brandGradientEnd": {
-          "$value": "#1D4ED8",
-          "$type": "color"
+          "$description": "Texto secundario legible sobre brandPrimary."
         },
         "brandTint": {
-          "$value": "#2563EB1A",
+          "$value": "#17407A1A",
           "$type": "color",
-          "$description": "Brand al 10 % de opacidad (sufijo hex 1A), para el chip de grado activo."
+          "$description": "Marca al 10 % de opacidad (sufijo hex 1A), para el chip de grado activo."
         },
         "iconBackground": {
-          "$value": "#E6F4FE",
+          "$value": "#FAF6EC",
           "$type": "color",
           "$description": "Fondo del ícono adaptativo de Android (app.json); un test verifica que coincida."
         }
@@ -461,199 +596,196 @@
       "_fondos": {
         "$description": "Fondos y superficies",
         "bgApp": {
-          "$value": "{core.slate.50}",
-          "$type": "color"
+          "$value": "{core.neutral.50}",
+          "$type": "color",
+          "$description": "Papel"
         },
         "bgSurface": {
-          "$value": "{core.white}",
-          "$type": "color"
+          "$value": "{core.paper}",
+          "$type": "color",
+          "$description": "La hoja"
         },
         "bgSunken": {
-          "$value": "{core.slate.100}",
-          "$type": "color"
-        },
-        "bgElevated": {
-          "$value": "{core.white}",
-          "$type": "color"
-        },
-        "bgDark": {
-          "$value": "{core.slate.900}",
-          "$type": "color"
+          "$value": "{core.neutral.100}",
+          "$type": "color",
+          "$description": "Cartulina"
         },
         "overlayBg": {
-          "$value": "rgba(15, 23, 42, 0.75)",
+          "$value": "rgba(34, 37, 43, 0.75)",
           "$type": "color"
         }
       },
       "_bordes": {
-        "$description": "Bordes y divisores",
+        "$description": "Bordes. «border» es decorativo; «borderStrong» identifica controles y cumple 3:1",
         "border": {
-          "$value": "{core.slate.200}",
+          "$value": "{core.neutral.200}",
           "$type": "color"
         },
         "borderStrong": {
-          "$value": "{core.slate.300}",
-          "$type": "color"
-        },
-        "borderFocus": {
-          "$value": "#3B82F6",
+          "$value": "{core.neutral.400}",
           "$type": "color"
         }
       },
       "_texto": {
         "$description": "Texto. Todos los tonos cumplen >= 4.5:1 sobre bgSurface, bgApp y bgSunken.",
         "textPrimary": {
-          "$value": "{core.slate.900}",
+          "$value": "{core.neutral.800}",
           "$type": "color"
         },
         "textSecondary": {
-          "$value": "{core.slate.700}",
+          "$value": "{core.neutral.600}",
           "$type": "color"
         },
         "textMuted": {
-          "$value": "#556377",
+          "$value": "{core.neutral.500}",
           "$type": "color"
         },
         "textSubtle": {
-          "$value": "#5B6B80",
+          "$value": "{core.neutral.500}",
           "$type": "color",
-          "$description": "Placeholders de formulario: 4.97:1 sobre bgSunken."
+          "$description": "Placeholders de formulario: 5,27:1 sobre bgSunken."
         },
         "textOnBrand": {
-          "$value": "{core.white}",
+          "$value": "{core.paper}",
           "$type": "color"
         }
       },
       "_comprension": {
-        "$description": "Niveles de comprensión lectora",
+        "$description": "Niveles de comprensión lectora: resaltadores. Nunca solo color: forma + etiqueta (WCAG 1.4.1)",
         "literalBg": {
-          "$value": "#E0F2FE",
+          "$value": "#FFE680",
           "$type": "color"
         },
         "literalFg": {
-          "$value": "#0369A1",
+          "$value": "#4A3600",
           "$type": "color"
         },
         "literalSolid": {
-          "$value": "#0284C7",
+          "$value": "#8A6400",
           "$type": "color"
         },
         "inferentialBg": {
-          "$value": "#EEF2FF",
+          "$value": "#CFEFF2",
           "$type": "color"
         },
         "inferentialFg": {
-          "$value": "#3730A3",
+          "$value": "#0A4F5C",
           "$type": "color"
         },
         "inferentialSolid": {
-          "$value": "#4F46E5",
+          "$value": "#0B7285",
           "$type": "color"
         },
         "criticalBg": {
-          "$value": "#FDF4FF",
+          "$value": "#FBD5E6",
           "$type": "color"
         },
         "criticalFg": {
-          "$value": "#86198F",
+          "$value": "#7D1148",
           "$type": "color"
         },
         "criticalSolid": {
-          "$value": "#C026D3",
+          "$value": "#B3216B",
           "$type": "color"
         }
       },
       "_progresion": {
-        "$description": "Niveles de progresión del estudiante, verificados contra el fondo de su badge",
+        "$description": "Progresión: sin color propio, solo grafito. Los cinco nombres quedan como alias de un mismo tono hasta que Badge deje de usarlos",
         "beginner": {
-          "$value": "#556377",
+          "$value": "{core.neutral.600}",
           "$type": "color"
         },
         "intermediate": {
-          "$value": "#0F766E",
+          "$value": "{core.neutral.600}",
           "$type": "color"
         },
         "advanced": {
-          "$value": "#2563EB",
+          "$value": "{core.neutral.600}",
           "$type": "color"
         },
         "expert": {
-          "$value": "#9333EA",
+          "$value": "{core.neutral.600}",
           "$type": "color"
         },
         "supreme": {
-          "$value": "#92400E",
+          "$value": "{core.neutral.600}",
           "$type": "color"
+        },
+        "progressFill": {
+          "$value": "{core.neutral.600}",
+          "$type": "color",
+          "$description": "Renglón recorrido (8,26:1 sobre papel)."
+        },
+        "progressEmpty": {
+          "$value": "{core.neutral.400}",
+          "$type": "color",
+          "$description": "Contorno del renglón pendiente (3,54:1 sobre papel)."
         }
       },
       "_estado": {
-        "$description": "Estado",
+        "$description": "Estado. «pending» es «revisar»: naranja quemado, nunca rojo en la pantalla del estudiante",
         "successBg": {
-          "$value": "#DCFCE7",
+          "$value": "#D8EFD3",
           "$type": "color"
         },
         "successFg": {
-          "$value": "#15803D",
+          "$value": "#1F4D26",
           "$type": "color"
         },
         "successSolid": {
-          "$value": "#16A34A",
+          "$value": "#2E6B34",
           "$type": "color"
         },
         "pendingBg": {
-          "$value": "#FEF3C7",
+          "$value": "#FFE3BF",
           "$type": "color"
         },
         "pendingFg": {
-          "$value": "#92400E",
-          "$type": "color"
-        },
-        "pendingSolid": {
-          "$value": "#D97706",
+          "$value": "#6B3300",
           "$type": "color"
         },
         "dangerBg": {
-          "$value": "#FEE2E2",
+          "$value": "#FADAD6",
           "$type": "color"
         },
         "dangerFg": {
-          "$value": "#991B1B",
+          "$value": "#8A1C14",
           "$type": "color"
         },
         "dangerSolid": {
-          "$value": "#DC2626",
+          "$value": "#B3261E",
           "$type": "color"
         },
         "syncBannerBg": {
-          "$value": "{core.slate.600}",
+          "$value": "{core.neutral.600}",
           "$type": "color",
           "$description": "Fondo del aviso de sincronización pendiente."
         }
       },
       "_gamificacion": {
-        "$description": "Recompensas y rachas gamificadas",
+        "$description": "Puntos y racha: sin oro ni rosa de juego; mismo tono de marca. Se retiran cuando ProfileScreen deje de usarlos",
         "goldBg": {
-          "$value": "#FEF3C7",
+          "$value": "#DCE7F7",
           "$type": "color"
         },
         "goldFg": {
-          "$value": "#B45309",
+          "$value": "#17407A",
           "$type": "color"
         },
         "goldSolid": {
-          "$value": "#F59E0B",
+          "$value": "#17407A",
           "$type": "color"
         },
         "streakBg": {
-          "$value": "#FFE4E6",
+          "$value": "#DCE7F7",
           "$type": "color"
         },
         "streakFg": {
-          "$value": "#BE123C",
+          "$value": "#17407A",
           "$type": "color"
         },
         "streakSolid": {
-          "$value": "#F43F5E",
+          "$value": "#17407A",
           "$type": "color"
         }
       }
@@ -662,7 +794,7 @@
       "$description": "Sombras de React Native: propiedades de estilo literales (shadowColor/Offset/Opacity/Radius y elevation de Android).",
       "sm": {
         "$value": {
-          "shadowColor": "#0F172A",
+          "shadowColor": "#22252B",
           "shadowOffset": {
             "width": 0,
             "height": 1
@@ -675,7 +807,7 @@
       },
       "md": {
         "$value": {
-          "shadowColor": "#0F172A",
+          "shadowColor": "#22252B",
           "shadowOffset": {
             "width": 0,
             "height": 4
@@ -688,7 +820,7 @@
       },
       "lg": {
         "$value": {
-          "shadowColor": "#0F172A",
+          "shadowColor": "#22252B",
           "shadowOffset": {
             "width": 0,
             "height": 10
@@ -793,6 +925,96 @@
       "maxContentWidth": {
         "$value": 560,
         "$type": "dimension"
+      }
+    },
+    "fonts": {
+      "$description": "Nombres de familia tal como se registran con expo-font (useFonts). Patrick Hand tiene un solo peso: no se le aplica fontWeight (Android simularía negrita).",
+      "text": {
+        "$value": "AtkinsonHyperlegible-Regular",
+        "$type": "fontFamily"
+      },
+      "textBold": {
+        "$value": "AtkinsonHyperlegible-Bold",
+        "$type": "fontFamily"
+      },
+      "display": {
+        "$value": "PatrickHand-Regular",
+        "$type": "fontFamily"
+      }
+    },
+    "typography": {
+      "$description": "Escala tipográfica (sp). Tamaños de lectura con respaldo débil (investigación 13.9): hipótesis a validar en dispositivo.",
+      "body": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Regular",
+          "fontSize": 18,
+          "lineHeight": 29
+        },
+        "$type": "typography"
+      },
+      "question": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Bold",
+          "fontSize": 18,
+          "lineHeight": 27
+        },
+        "$type": "typography"
+      },
+      "option": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Regular",
+          "fontSize": 17,
+          "lineHeight": 24
+        },
+        "$type": "typography"
+      },
+      "feedback": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Regular",
+          "fontSize": 16,
+          "lineHeight": 24
+        },
+        "$type": "typography"
+      },
+      "small": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Regular",
+          "fontSize": 14,
+          "lineHeight": 20
+        },
+        "$type": "typography"
+      },
+      "levelLabel": {
+        "$value": {
+          "fontFamily": "AtkinsonHyperlegible-Bold",
+          "fontSize": 13,
+          "lineHeight": 17
+        },
+        "$type": "typography"
+      },
+      "screenTitle": {
+        "$value": {
+          "fontFamily": "PatrickHand-Regular",
+          "fontSize": 28,
+          "lineHeight": 32
+        },
+        "$type": "typography"
+      },
+      "sectionTitle": {
+        "$value": {
+          "fontFamily": "PatrickHand-Regular",
+          "fontSize": 22,
+          "lineHeight": 28
+        },
+        "$type": "typography"
+      },
+      "marginNote": {
+        "$value": {
+          "fontFamily": "PatrickHand-Regular",
+          "fontSize": 20,
+          "lineHeight": 26
+        },
+        "$type": "typography"
       }
     }
   },
