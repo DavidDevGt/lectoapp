@@ -75,7 +75,12 @@ export class QuestionService {
 
   async delete(readingId: string, id: string): Promise<void> {
     await this.assertQuestionExists(readingId, id);
-    await this.prisma.question.delete({ where: { id } });
+    // Borrar una pregunta no deja huella en `updatedAt`; se toca la lectura para que
+    // las apps offline vean el cambio en su siguiente sincronización.
+    await this.prisma.$transaction([
+      this.prisma.question.delete({ where: { id } }),
+      this.prisma.reading.update({ where: { id: readingId }, data: { updatedAt: new Date() } }),
+    ]);
   }
 
   async approve(readingId: string, id: string) {

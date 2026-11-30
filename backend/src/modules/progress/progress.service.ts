@@ -20,15 +20,48 @@ const COMPREHENSION_LEVELS: ComprehensionLevel[] = ['LITERAL', 'INFERENTIAL', 'C
 export class ProgressService {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * Califica y registra un intento. Es idempotente por `clientAttemptId`: la app
+   * offline reintenta con el mismo id hasta recibir el acuse, y un reintento nunca
+   * duplica el intento ni los puntos.
+   *
+   * Todas las escrituras van en una sola transacción: un fallo a medias no puede
+   * dejar un intento guardado sin su progreso, porque el reintento lo daría por
+   * procesado y los puntos se perderían.
+   */
   async submit(userId: string, input: SubmitProgressInput): Promise<SubmitProgressResultDTO> {
-    const reading = await this.prisma.reading.findFirst({
+    const { clientAttemptId } = input;
+
+    if (clientAttemptId) {
+      const replay = await this.findReplay(userId, clientAttemptId);
+      if (replay) return replay;
+    }
+
+    try {
+      return await this.prisma.$transaction((tx) => this.submitInTransaction(tx, userId, input));
+    } catch (error) {
+      // Dos reintentos simultáneos del mismo intento: gana uno, el otro recibe su resultado.
+      if (clientAttemptId && this.isUniqueViolation(error)) {
+        const replay = await this.findReplay(userId, clientAttemptId);
+        if (replay) return replay;
+      }
+      throw error;
+    }
+  }
+
+  private async submitInTransaction(
+    db: Prisma.TransactionClient,
+    userId: string,
+    input: SubmitProgressInput,
+  ): Promise<SubmitProgressResultDTO> {
+    const reading = await db.reading.findFirst({
       where: { id: input.readingId, deletedAt: null, status: 'PUBLISHED' },
     });
     if (!reading) {
       throw new NotFoundError(`Lectura con ID ${input.readingId} no encontrada`);
     }
 
-    const questions = await this.prisma.question.findMany({
+    const questions = await db.question.findMany({
       where: { readingId: reading.id, status: 'APPROVED' },
     });
 
@@ -52,7 +85,7 @@ export class ProgressService {
     const percentage = (score / totalQuestions) * 100;
     const passed = percentage >= PASS_THRESHOLD_PERCENTAGE;
 
-    const attempt = await this.prisma.quizAttempt.create({
+    const attempt = await db.quizAttempt.create({
       data: {
         userId,
         readingId: reading.id,
@@ -61,6 +94,7 @@ export class ProgressService {
         percentage,
         passed,
         timeSpentSec: input.timeSpentSec,
+        clientAttemptId: input.clientAttemptId,
         answers: results.map(({ questionId, selectedAnswer, isCorrect }) => ({
           questionId,
           selectedAnswer,
@@ -69,13 +103,13 @@ export class ProgressService {
       },
     });
 
-    const existingProgress = await this.prisma.studentProgress.findUnique({
+    const existingProgress = await db.studentProgress.findUnique({
       where: { userId_readingId: { userId, readingId: reading.id } },
     });
     const wasCompletedBefore = existingProgress?.completed ?? false;
     const isNewCompletion = passed && !wasCompletedBefore;
 
-    const progress = await this.prisma.studentProgress.upsert({
+    const progress = await db.studentProgress.upsert({
       where: { userId_readingId: { userId, readingId: reading.id } },
       create: {
         userId,
@@ -93,16 +127,16 @@ export class ProgressService {
       },
     });
 
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
     const pointsEarned = isNewCompletion ? POINTS_PER_FIRST_COMPLETION : 0;
     const streak = this.computeStreak(user.lastActiveAt, user.streak, attempt.createdAt);
 
     let newLevel: ProgressionLevel | null = null;
     if (isNewCompletion && reading.progressionLevel === user.currentLevel) {
-      newLevel = await this.checkLevelUp(userId, user.currentLevel);
+      newLevel = await this.checkLevelUp(db, userId, user.currentLevel);
     }
 
-    const updatedUser = await this.prisma.user.update({
+    const updatedUser = await db.user.update({
       where: { id: userId },
       data: {
         totalPoints: { increment: pointsEarned },
@@ -135,6 +169,60 @@ export class ProgressService {
         newLevel,
       },
     };
+  }
+
+  /**
+   * Reconstruye la respuesta de un intento ya registrado. Los puntos ganados no se
+   * guardan por intento, así que un reenvío los informa en 0 (el total sí es el real).
+   */
+  private async findReplay(userId: string, clientAttemptId: string): Promise<SubmitProgressResultDTO | null> {
+    const attempt = await this.prisma.quizAttempt.findUnique({
+      where: { userId_clientAttemptId: { userId, clientAttemptId } },
+    });
+    if (!attempt) return null;
+
+    const [questions, progress, user] = await Promise.all([
+      this.prisma.question.findMany({ where: { readingId: attempt.readingId } }),
+      this.prisma.studentProgress.findUnique({
+        where: { userId_readingId: { userId, readingId: attempt.readingId } },
+      }),
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId } }),
+    ]);
+
+    const storedAnswers = attempt.answers as { questionId: string; selectedAnswer: string; isCorrect: boolean }[];
+    const results = storedAnswers.map((answer) => {
+      const question = questions.find((q) => q.id === answer.questionId);
+      return {
+        questionId: answer.questionId,
+        selectedAnswer: answer.selectedAnswer,
+        correctAnswer: question?.correctAnswer ?? '',
+        isCorrect: answer.isCorrect,
+        explanation: question?.explanation ?? null,
+      };
+    });
+
+    return {
+      attempt: {
+        id: attempt.id,
+        score: attempt.score,
+        totalQuestions: attempt.totalQuestions,
+        percentage: attempt.percentage,
+        passed: attempt.passed,
+        timeSpentSec: attempt.timeSpentSec,
+        results,
+      },
+      progress: {
+        bestScore: progress?.bestScore ?? attempt.percentage,
+        attempts: progress?.attempts ?? 1,
+        completed: progress?.completed ?? attempt.passed,
+        isNewCompletion: false,
+      },
+      rewards: { pointsEarned: 0, totalPoints: user.totalPoints, levelUp: false, newLevel: null },
+    };
+  }
+
+  private isUniqueViolation(error: unknown): boolean {
+    return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
   }
 
   async getOverallProgress(userId: string): Promise<OverallProgressDTO> {
@@ -222,6 +310,7 @@ export class ProgressService {
   }
 
   private async checkLevelUp(
+    db: Prisma.TransactionClient,
     userId: string,
     currentLevel: ProgressionLevel,
   ): Promise<ProgressionLevel | null> {
@@ -237,8 +326,8 @@ export class ProgressService {
     };
 
     const [totalInLevel, completedInLevel] = await Promise.all([
-      this.prisma.reading.count({ where: levelFilter }),
-      this.prisma.studentProgress.count({
+      db.reading.count({ where: levelFilter }),
+      db.studentProgress.count({
         where: { userId, completed: true, reading: levelFilter },
       }),
     ]);

@@ -34,6 +34,9 @@ import { createStatsRoutes } from './modules/stats/stats.routes';
 import { AiService } from './modules/ai/ai.service';
 import { AiController } from './modules/ai/ai.controller';
 import { createAiRoutes } from './modules/ai/ai.routes';
+import { SyncService } from './modules/sync/sync.service';
+import { SyncController } from './modules/sync/sync.controller';
+import { createSyncRoutes } from './modules/sync/sync.routes';
 
 export function createApp(): Application {
   const app = express();
@@ -87,6 +90,7 @@ export function createApp(): Application {
   );
   const statsController = new StatsController(new StatsService(prisma));
   const aiController = new AiController(new AiService(prisma));
+  const syncController = new SyncController(new SyncService(prisma));
 
   app.get('/health', (_req, res) => {
     res.json({ success: true, data: { status: 'ok' }, error: null });
@@ -110,6 +114,7 @@ export function createApp(): Application {
   app.use('/api/media', createMediaRoutes(mediaController));
   app.use('/api/stats', createStatsRoutes(statsController));
   app.use('/api/ai', createAiRoutes(aiController));
+  app.use('/api/sync', createSyncRoutes(syncController));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

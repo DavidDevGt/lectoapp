@@ -11,6 +11,8 @@ export const submitProgressSchema = z.object({
     )
     .min(1, 'Debes responder al menos una pregunta'),
   timeSpentSec: z.coerce.number().int().positive().optional(),
+  // Id del intento generado por la app offline; hace idempotente el reenvío.
+  clientAttemptId: z.string().min(8).max(64).optional(),
 });
 
 export type SubmitProgressInput = z.infer<typeof submitProgressSchema>;

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ProgressService } from '../../../src/modules/progress/progress.service';
+import { Prisma } from '../../../src/generated/prisma';
 import { NotFoundError, ValidationError } from '../../../src/shared/errors';
 
 const READING = {
@@ -33,10 +34,12 @@ describe('ProgressService', () => {
     prismaMock = {
       reading: { findFirst: vi.fn(), count: vi.fn() },
       question: { findMany: vi.fn() },
-      quizAttempt: { create: vi.fn(), findMany: vi.fn() },
+      quizAttempt: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
       studentProgress: { findUnique: vi.fn(), upsert: vi.fn(), count: vi.fn() },
       user: { findUniqueOrThrow: vi.fn(), update: vi.fn() },
     };
+    prismaMock.$transaction = vi.fn((callback: (tx: unknown) => unknown) => callback(prismaMock));
+    prismaMock.quizAttempt.findUnique.mockResolvedValue(null);
     service = new ProgressService(prismaMock);
 
     prismaMock.reading.findFirst.mockResolvedValue(READING);
@@ -356,6 +359,78 @@ describe('ProgressService', () => {
 
       const updateCall = prismaMock.user.update.mock.calls[0][0];
       expect(updateCall.data.streak).toBe(1); // reset — not 11
+    });
+  });
+
+  describe('idempotencia por clientAttemptId', () => {
+    const INPUT = {
+      readingId: 'reading-1',
+      clientAttemptId: 'client-attempt-1',
+      answers: [
+        { questionId: 'q1', selectedAnswer: 'a' },
+        { questionId: 'q2', selectedAnswer: 'b' },
+      ],
+    };
+
+    const STORED_ATTEMPT = {
+      id: 'attempt-1',
+      readingId: 'reading-1',
+      score: 2,
+      totalQuestions: 2,
+      percentage: 100,
+      passed: true,
+      timeSpentSec: null,
+      answers: [
+        { questionId: 'q1', selectedAnswer: 'a', isCorrect: true },
+        { questionId: 'q2', selectedAnswer: 'b', isCorrect: true },
+      ],
+    };
+
+    it('should return the stored result without writing when the clientAttemptId was already processed', async () => {
+      prismaMock.quizAttempt.findUnique.mockResolvedValue(STORED_ATTEMPT);
+      prismaMock.question.findMany.mockResolvedValue(QUESTIONS);
+      prismaMock.studentProgress.findUnique.mockResolvedValue({ bestScore: 100, attempts: 1, completed: true });
+      prismaMock.user.findUniqueOrThrow.mockResolvedValue(buildUser({ totalPoints: 100 }));
+
+      const result = await service.submit('user-1', INPUT);
+
+      expect(result.attempt.id).toBe('attempt-1');
+      expect(result.attempt.results[0]).toMatchObject({ questionId: 'q1', correctAnswer: 'a', isCorrect: true });
+      expect(result.rewards).toEqual({ pointsEarned: 0, totalPoints: 100, levelUp: false, newLevel: null });
+      expect(prismaMock.quizAttempt.create).not.toHaveBeenCalled();
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+    });
+
+    it('should persist clientAttemptId and run every write inside one transaction on first submit', async () => {
+      prismaMock.studentProgress.findUnique.mockResolvedValue(null);
+      prismaMock.studentProgress.upsert.mockResolvedValue({ bestScore: 100, attempts: 1, completed: true });
+      prismaMock.user.findUniqueOrThrow.mockResolvedValue(buildUser());
+
+      await service.submit('user-1', INPUT);
+
+      expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
+      expect(prismaMock.quizAttempt.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ clientAttemptId: 'client-attempt-1' }) }),
+      );
+    });
+
+    it('should return the winner result when a concurrent retry hits the unique constraint', async () => {
+      const violation = new Prisma.PrismaClientKnownRequestError('Unique', { code: 'P2002', clientVersion: 'test' });
+      prismaMock.$transaction.mockRejectedValue(violation);
+      prismaMock.quizAttempt.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce(STORED_ATTEMPT);
+      prismaMock.question.findMany.mockResolvedValue(QUESTIONS);
+      prismaMock.studentProgress.findUnique.mockResolvedValue({ bestScore: 100, attempts: 1, completed: true });
+      prismaMock.user.findUniqueOrThrow.mockResolvedValue(buildUser({ totalPoints: 100 }));
+
+      const result = await service.submit('user-1', INPUT);
+
+      expect(result.attempt.id).toBe('attempt-1');
+    });
+
+    it('should rethrow errors that are not a unique violation', async () => {
+      prismaMock.$transaction.mockRejectedValue(new Error('boom'));
+
+      await expect(service.submit('user-1', INPUT)).rejects.toThrow('boom');
     });
   });
 });

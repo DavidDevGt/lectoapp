@@ -9,7 +9,7 @@ describe('QuestionService', () => {
 
   beforeEach(() => {
     prismaMock = {
-      reading: { findFirst: vi.fn() },
+      reading: { findFirst: vi.fn(), update: vi.fn() },
       question: {
         findFirst: vi.fn(),
         findMany: vi.fn(),
@@ -18,7 +18,32 @@ describe('QuestionService', () => {
         delete: vi.fn(),
       },
     };
+    (prismaMock as unknown as Record<string, unknown>).$transaction = vi.fn((operations: Promise<unknown>[]) =>
+      Promise.all(operations),
+    );
     service = new QuestionService(prismaMock);
+  });
+
+  describe('delete', () => {
+    it('should delete the question and touch the reading updatedAt so offline apps see the change', async () => {
+      prismaMock.question.findFirst.mockResolvedValue({ id: 'q1' });
+
+      await service.delete('reading-1', 'q1');
+
+      expect(prismaMock.question.delete).toHaveBeenCalledWith({ where: { id: 'q1' } });
+      expect(prismaMock.reading.update).toHaveBeenCalledWith({
+        where: { id: 'reading-1' },
+        data: { updatedAt: expect.any(Date) },
+      });
+    });
+
+    it('should throw NotFoundError and write nothing when the question does not belong to the reading', async () => {
+      prismaMock.question.findFirst.mockResolvedValue(null);
+
+      await expect(service.delete('reading-1', 'missing')).rejects.toThrow(NotFoundError);
+      expect(prismaMock.question.delete).not.toHaveBeenCalled();
+      expect(prismaMock.reading.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('approve', () => {
