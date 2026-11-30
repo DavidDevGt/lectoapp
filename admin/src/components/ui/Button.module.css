@@ -4,11 +4,11 @@
   justify-content: center;
   gap: var(--space-2);
   font-family: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   text-decoration: none;
   white-space: nowrap;
   user-select: none;
@@ -28,19 +28,19 @@
 /* Sizes */
 .sm {
   padding: 4px var(--space-2);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   height: 28px;
 }
 
 .md {
   padding: 6px var(--space-3);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   height: 36px;
 }
 
 .lg {
   padding: var(--space-2) var(--space-4);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   height: 44px;
 }
 

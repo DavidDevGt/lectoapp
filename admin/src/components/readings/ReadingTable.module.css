@@ -10,14 +10,14 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .table th {
   background: var(--color-bg-sunken);
   color: var(--color-text-secondary);
-  font-weight: 600;
-  font-size: 0.8rem;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: var(--space-3) var(--space-4);
@@ -42,7 +42,7 @@
 }
 
 .titleCell {
-  font-weight: 600;
+  font-weight: var(--weight-bold);
   color: var(--color-text-primary);
   max-width: 300px;
   overflow: hidden;
@@ -52,7 +52,7 @@
 
 .numericCell {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
   text-align: center;
 }
 

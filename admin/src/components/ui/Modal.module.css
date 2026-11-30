@@ -27,8 +27,8 @@
 }
 
 .title {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   margin: 0 0 var(--space-4) 0;
   color: var(--color-text-primary);
 }

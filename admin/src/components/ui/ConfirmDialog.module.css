@@ -1,8 +1,8 @@
 .message {
   color: var(--color-text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   margin: 0 0 20px 0;
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
 }
 
 .footer {
@@ -17,7 +17,7 @@
   border-radius: var(--radius-lg);
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   font-family: inherit;
   color: var(--color-text-secondary);
 }
@@ -33,9 +33,9 @@
   border-radius: var(--radius-lg);
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   font-family: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
 }
 
 .dangerButton:hover:not(:disabled) {
