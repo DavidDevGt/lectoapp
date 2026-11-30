@@ -143,7 +143,7 @@
 Plan por fases: orden → investigación de Guatemala → estrategia e identidad → sistema → entregables. Todo en `main`, sin push.
 
 - [x] **Fase 1 — Una sola fuente de tokens, cero cambios visuales.** `contracts/design-tokens.json` (DTCG, se edita a mano) es la fuente; `pnpm tokens:build` (en `admin/`) genera `admin/src/styles/tokens.{css,generated.ts}`, `mobile/src/theme/tokens.generated.ts` y `portfolio/styles/tokens.css`. Los tests `tokens-pipeline` (admin) fallan si algún generado se desincroniza; `no-raw-colors` ahora cubre admin, mobile y portfolio. Se conservan los valores previos de cada superficie, incluidos los dos azules de marca (admin `#0072CE`, mobile `#2563EB`): unificarlos es un cambio visual y queda para la Fase 4.
-- [ ] Fase 2 — Investigación integral de Guatemala (`docs/brand/investigacion.md`)
+- [x] **Fase 2 — Investigación integral de Guatemala** (`docs/brand/investigacion.md`). Ocho borradores de investigación (anexos en `docs/brand/anexos-investigacion/`) y cinco verificadores independientes que recalcularon las cifras clave contra fuentes primarias. Cada cifra lleva su etiqueta de evidencia (primaria verificada, secundaria o no verificada). Pendiente de decisión del cliente: la cifra «más del 60 %» del `README.md` y del portfolio **no tiene fuente** y debe reemplazarse.
 - [ ] Fase 3 — Estrategia y tres direcciones creativas (el cliente elige una)
 - [ ] Fase 4 — Design System de la dirección elegida (color, tipografía, logotipo, movimiento, componentes, Storybook)
 - [ ] Fase 5 — Entregables en `docs/brand/` y Brand Book
