@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { SyncProvider, useSync } from './src/offline/SyncContext';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { RootNavigator } from './src/navigation/RootNavigator';
 
@@ -12,16 +13,18 @@ void SplashScreen.preventAutoHideAsync();
 
 function AppContent() {
   const { isBootstrapping } = useAuth();
+  const { isReady } = useSync();
 
   const hideSplash = useCallback(async () => {
     await SplashScreen.hideAsync();
   }, []);
 
   useEffect(() => {
-    if (!isBootstrapping) void hideSplash();
-  }, [isBootstrapping, hideSplash]);
+    if (!isBootstrapping && isReady) void hideSplash();
+  }, [isBootstrapping, isReady, hideSplash]);
 
-  if (isBootstrapping) return null;
+  // Se espera también a la base local: las pantallas leen de ella, no de la red.
+  if (isBootstrapping || !isReady) return null;
 
   return <RootNavigator />;
 }
@@ -32,7 +35,9 @@ export default function App() {
       <ErrorBoundary>
         <StatusBar style="dark" />
         <AuthProvider>
-          <AppContent />
+          <SyncProvider>
+            <AppContent />
+          </SyncProvider>
         </AuthProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

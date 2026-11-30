@@ -6,6 +6,7 @@ import {
   ReadingListItem,
   SubmitProgressResult,
 } from '../types/api';
+import type { SyncContentResponse } from '../offline/types';
 import { request, requestEnvelope, httpSession } from './http';
 
 /**
@@ -95,6 +96,7 @@ export const apiClient = {
     answers: Record<string, string>,
     timeSpentSec?: number,
     signal?: AbortSignal,
+    clientAttemptId?: string,
   ): Promise<SubmitProgressResult> {
     return request<SubmitProgressResult>('/progress/submit', {
       method: 'POST',
@@ -106,8 +108,15 @@ export const apiClient = {
           selectedAnswer,
         })),
         ...(timeSpentSec !== undefined ? { timeSpentSec } : {}),
+        ...(clientAttemptId ? { clientAttemptId } : {}),
       },
     });
+  },
+
+  /** Delta de contenido para el modo offline. Sin `since` baja todo el catálogo publicado. */
+  async getSyncContent(since?: string | null, signal?: AbortSignal): Promise<SyncContentResponse> {
+    const query = since ? `?since=${encodeURIComponent(since)}` : '';
+    return request<SyncContentResponse>(`/sync/content${query}`, { signal });
   },
 
   async getMyProgress(signal?: AbortSignal): Promise<OverallProgress> {

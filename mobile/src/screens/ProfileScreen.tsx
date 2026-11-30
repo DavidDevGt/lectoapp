@@ -5,6 +5,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { borderRadius, colors, layout, shadows, spacing } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../api/client';
+import { ApiError } from '../api/errors';
+import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/ui/Button';
@@ -45,11 +47,28 @@ export function ProfileScreen() {
   const { user, logout, applyServerTotals } = useAuth();
   const insets = useSafeAreaInsets();
 
-  const fetcher = useCallback((signal: AbortSignal) => apiClient.getMyProgress(signal), []);
-  const { data: progress, error, isLoading, isRefreshing, reload, refresh } = useAsyncData(
-    fetcher,
-    [],
+  const { repository, contentVersion } = useSync();
+  const userId = user?.id;
+
+  // Con datos, el progreso es el del servidor; sin ellos, el último que se guardó.
+  const fetcher = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        return await apiClient.getMyProgress(signal);
+      } catch (error) {
+        if (error instanceof ApiError && error.isRetryable && userId) {
+          const cached = await repository.getCachedProgress(userId);
+          if (cached) return cached;
+        }
+        throw error;
+      }
+    },
+    [repository, userId],
   );
+  const { data: progress, error, isLoading, isRefreshing, reload, refresh } = useAsyncData(fetcher, [
+    fetcher,
+    contentVersion,
+  ]);
 
   // Al volver de un cuestionario los totales cambiaron: recargamos en segundo plano
   // en vez de mostrar cifras viejas.

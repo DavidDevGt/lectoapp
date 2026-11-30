@@ -106,7 +106,7 @@
 - [ ] Tracking de intentos (cada quiz attempt se guarda)
 - [ ] Lógica de desbloqueo de niveles
 - [ ] Barra de progreso por nivel de comprensión
-- [ ] Caché offline de lecturas (SQLite)
+- [x] Motor offline-first: lecturas en SQLite, cola de intentos con `clientAttemptId` idempotente, sync push/pull y calificación diferida (`mobile/src/offline/`, `GET /api/sync/content`)
 - [ ] Optimización de rendimiento (gama baja)
 - [ ] Testing en dispositivos reales
 - [ ] Fix de bugs encontrados en demos

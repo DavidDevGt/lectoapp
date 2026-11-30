@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { User } from '../types/api';
 import { apiClient } from '../api/client';
+import { ApiError } from '../api/errors';
 import { tokenStore } from '../api/tokenStore';
 
 interface AuthContextValue {
@@ -46,19 +47,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         apiClient.setSession(stored);
 
-        // /progress/me confirma que el token sirve y trae los totales frescos;
-        // del cache solo conservamos identidad (id, nombre, correo, rol).
-        const progress = await apiClient.getMyProgress();
-        if (cancelled) return;
+        try {
+          // /progress/me confirma que el token sirve y trae los totales frescos;
+          // del cache solo conservamos identidad (id, nombre, correo, rol).
+          const progress = await apiClient.getMyProgress();
+          if (cancelled) return;
 
-        setUser({
-          ...cachedUser,
-          totalPoints: progress.totalPoints,
-          streak: progress.streak,
-          currentLevel: progress.currentLevel,
-        });
+          setUser({
+            ...cachedUser,
+            totalPoints: progress.totalPoints,
+            streak: progress.streak,
+            currentLevel: progress.currentLevel,
+          });
+        } catch (error) {
+          // Sin datos móviles (o servidor caído) la sesión sigue siendo válida: la app
+          // es offline-first y el estudiante debe poder leer lo ya descargado. Solo
+          // un rechazo explícito del servidor invalida la sesión guardada.
+          if (error instanceof ApiError && error.isRetryable) {
+            if (!cancelled) setUser(cachedUser);
+            return;
+          }
+          throw error;
+        }
       } catch {
-        // Token inservible o backend caído: arrancamos deslogueados, sin ruido.
+        // Token inservible: arrancamos deslogueados, sin ruido.
         await tokenStore.clear();
         apiClient.setSession(null);
       } finally {

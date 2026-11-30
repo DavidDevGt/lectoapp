@@ -241,7 +241,38 @@ mobile/src/
 - **HTTP**: `fetch` con timeout por petición; un 401 dispara un único refresh compartido entre peticiones concurrentes
 - **Tokens**: `expo-secure-store`
 - **Listas**: `FlatList` para listas de largo variable (rendimiento en gama baja)
-- **Offline**: 🔲 pendiente (Sprint 5, ver `TASKS.md`)
+- **Offline-first**: ✅ implementado (ver sección 3.3.1)
+
+#### 3.3.1 Motor offline-first (`mobile/src/offline/`)
+
+**Por qué:** los estudiantes tienen datos solo a ratos (WiFi prestado, red pública, una recarga pequeña). La app debe funcionar sin red y aprovechar cada ventana de conexión.
+
+**Idea central:** el celular nunca espera al servidor para guardar. El servidor (PostgreSQL) es la única fuente de verdad.
+
+```
+UI ──► SQLite (lecturas descargadas)         ◄── pull: GET /api/sync/content?since=
+   └─► outbox (intentos "pending") ─ push ──► POST /api/progress/submit  (con clientAttemptId)
+```
+
+| Pieza | Responsabilidad |
+|---|---|
+| `sqliteStore.ts` | Lecturas con sus preguntas (JSON), cola `outbox` y `meta` (último `serverTimestamp`, último progreso). Contrato `LocalStore` en `types.ts` |
+| `outbox.ts` | Encola intentos con `clientAttemptId` único; el id viaja en cada reintento |
+| `networkStatus.ts` | NetInfo; solo un `false` explícito cuenta como sin conexión |
+| `syncEngine.ts` | `sync()`: push de la cola y luego pull del delta. Un solo sync a la vez; un fallo no frena a los demás intentos |
+| `contentRepository.ts` | Lo que leen las pantallas: siempre del almacenamiento local, nunca de la red |
+| `SyncContext.tsx` | `isOnline`, `isSyncing`, `pendingCount`, `syncNow()`, `submitAttempt()`. Sincroniza al iniciar sesión, al volver la conexión y al volver a abrir la app |
+
+**Ciclo de un intento:** `pending → syncing → synced` (guarda la calificación del servidor), `failed` (red o 5xx: se reintenta con el **mismo** `clientAttemptId`) o `rejected` (4xx: el servidor lo entendió y lo rechazó, p. ej. la lectura cambió; no se reintenta).
+
+**Decisiones:**
+- **Corrección diferida.** El celular nunca califica ni suma puntos: el niño ve "respuestas guardadas" y la nota, los puntos y el nivel aparecen al sincronizar. Así las respuestas correctas no salen del servidor y la regla del 70 % sigue en un solo lugar.
+- **Sin last-write-wins.** El cliente no edita datos existentes, solo agrega intentos; la reconciliación es idempotencia por `clientAttemptId` (índice único `(userId, clientAttemptId)` + transacción en `progress.submit`).
+- **Borrados.** Cada pull trae `publishedIds`; lo que no esté ahí se elimina del celular.
+- **Sesión offline.** Un token vencido sin red no cierra la sesión: solo un rechazo explícito del servidor lo hace (`http.ts`, `AuthContext`).
+- **Aislamiento por estudiante.** La cola se filtra por `userId`: otra cuenta en el mismo celular nunca envía intentos ajenos.
+
+**Límites conocidos:** el reenvío de un intento ya procesado informa `pointsEarned: 0` (los puntos por intento no se guardan); la racha usa la fecha del servidor al sincronizar, no el día en que el niño contestó; las imágenes de portada no se descargan (solo el texto y las preguntas).
 
 ---
 
@@ -516,7 +547,7 @@ Cada NFR de `PRD.md` sección 6, mapeado a la decisión arquitectónica que lo s
 | Usuarios totales año 1 | Hasta 50.000 | Plan de escalamiento por fases (sección 7): connection pooling, cache, read replicas según haga falta | 🔲 Planeado, no necesario todavía (0 usuarios reales) |
 | Android mínimo / RAM | Android 8.0 (API 26) / 2GB | App Expo/React Native (ADR-004); `FlatList` para listas largas (`mobile/AGENTS.md`) | ⚠️ App implementada pero sin probar en dispositivo real de gama baja (Sprint 5) |
 | Tamaño de APK | < 30MB | Sin librerías pesadas prohibidas (`TECHSTACK.md`); imágenes optimizadas del lado del servidor | 🔲 No aplicable — no existe APK todavía |
-| Offline | Lectura disponible sin conexión | Caché local (SQLite) de lecturas descargadas (sección 3.3) | 🔲 Diseñado, no implementado |
+| Offline | Lectura disponible sin conexión | Caché local (SQLite) de lecturas descargadas y cola de intentos pendientes (sección 3.3.1) | ✅ Implementado y con tests; ⚠️ sin probar aún en dispositivo real con datos intermitentes |
 | Privacidad de datos de menores | Cumplir MINEDUC | Modelo de datos minimalista (solo nombre/email/grado) — ver sección 6.3 | ⚠️ Postura razonable, **no** confirmación de cumplimiento real — lineamientos MINEDUC bloqueados en `TASKS.md` |
 | Idioma de interfaz | Español (Guatemala) | Mensajes de error del backend en español (`CONVENTIONS.md`, verificado en el código real: `AppError` y sus subclases) | ✅ Implementado y verificado en el backend; 🔲 admin/mobile UI copy no auditado línea por línea |
 

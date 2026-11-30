@@ -151,7 +151,11 @@ async function refreshSession(): Promise<StoredSession | null> {
     };
     session = next;
     return next;
-  } catch {
+  } catch (error) {
+    // Sin red, con timeout o con el servidor caído NO sabemos si el refresh token
+    // sirve: cerrar la sesión aquí echaría al estudiante de la app solo por estar
+    // offline. Solo un rechazo explícito del servidor la da por muerta.
+    if (error instanceof ApiError && error.isRetryable) throw error;
     return null;
   }
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { buildOverallProgress } from '../../test/fixtures';
+import { ApiError } from '../../api/errors';
 
 const mockAlert = jest.fn();
 
@@ -41,6 +42,15 @@ jest.mock('../../api/client', () => ({
   apiClient: { getMyProgress: (...args: unknown[]) => mockGetMyProgress(...args) },
 }));
 
+const mockGetCachedProgress = jest.fn();
+const mockSync = {
+  repository: { getCachedProgress: (...args: unknown[]) => mockGetCachedProgress(...args) },
+  contentVersion: 0,
+};
+jest.mock('../../offline/SyncContext', () => ({
+  useSync: () => mockSync,
+}));
+
 // eslint-disable-next-line import/first
 import { ProfileScreen } from '../ProfileScreen';
 
@@ -48,6 +58,7 @@ describe('ProfileScreen', () => {
   beforeEach(() => {
     mockLogout.mockReset();
     mockGetMyProgress.mockReset();
+    mockGetCachedProgress.mockReset().mockResolvedValue(null);
     mockAlert.mockReset();
     jest.spyOn(Alert, 'alert').mockImplementation((...args: unknown[]) => mockAlert(...args));
   });
@@ -77,6 +88,24 @@ describe('ProfileScreen', () => {
   it('muestra ErrorState si la API falla', async () => {
     mockGetMyProgress.mockRejectedValue(new Error('Sin conexion'));
     const { findByText } = render(<ProfileScreen />);
+    await findByText('Reintentar');
+  });
+
+  it('sin conexión muestra el último progreso guardado en vez de un error', async () => {
+    mockGetMyProgress.mockRejectedValue(new ApiError('offline', 'No se pudo contactar al servidor'));
+    mockGetCachedProgress.mockResolvedValue(buildOverallProgress());
+    const { queryByText, findByText } = render(<ProfileScreen />);
+
+    await findByText(/Carlos Mendoza/);
+    await waitFor(() => expect(mockGetCachedProgress).toHaveBeenCalledWith('u1'));
+    expect(queryByText('Reintentar')).toBeNull();
+  });
+
+  it('sin conexión y sin progreso guardado sí muestra el error con reintento', async () => {
+    mockGetMyProgress.mockRejectedValue(new ApiError('offline', 'No se pudo contactar al servidor'));
+    mockGetCachedProgress.mockResolvedValue(null);
+    const { findByText } = render(<ProfileScreen />);
+
     await findByText('Reintentar');
   });
 

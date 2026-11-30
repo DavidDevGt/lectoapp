@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { borderRadius, colors, layout, shadows, spacing, touchTarget } from '../theme/colors';
-import { apiClient } from '../api/client';
+import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/ui/Button';
@@ -22,13 +22,12 @@ const FONT_STEPS = [
 export function ReaderScreen({ route, navigation }: Props) {
   const { readingId } = route.params;
   const insets = useSafeAreaInsets();
+  const { repository, contentVersion } = useSync();
   const [stepIndex, setStepIndex] = useState(0);
 
-  const fetcher = useCallback(
-    (signal: AbortSignal) => apiClient.getReadingById(readingId, signal),
-    [readingId],
-  );
-  const { data: reading, error, isLoading, reload } = useAsyncData(fetcher, [readingId]);
+  // Siempre desde el celular: una lectura descargada se abre igual sin datos.
+  const fetcher = useCallback(() => repository.getReadingById(readingId), [repository, readingId]);
+  const { data: reading, error, isLoading, reload } = useAsyncData(fetcher, [readingId, repository, contentVersion]);
 
   const step = FONT_STEPS[stepIndex];
 

@@ -20,9 +20,19 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
+// La lista sale del almacenamiento local, no de la red: se simula el repositorio.
 const mockGetReadings = jest.fn();
-jest.mock('../../api/client', () => ({
-  apiClient: { getReadings: (...args: unknown[]) => mockGetReadings(...args) },
+const mockSyncNow = jest.fn().mockResolvedValue(null);
+const mockSync = {
+  repository: { getReadings: (...args: unknown[]) => mockGetReadings(...args) },
+  contentVersion: 0,
+  syncNow: () => mockSyncNow(),
+  isOnline: true,
+  isSyncing: false,
+  pendingCount: 0,
+};
+jest.mock('../../offline/SyncContext', () => ({
+  useSync: () => mockSync,
 }));
 
 const mockNavigate = jest.fn();
@@ -73,6 +83,20 @@ describe('LearningMapScreen', () => {
     );
     // ErrorState siempre tiene un botón de reintentar
     await findByText('Reintentar');
+  });
+
+  it('muestra el aviso de sin conexión y cuestionarios guardados sin ocultar las lecturas', async () => {
+    mockGetReadings.mockResolvedValue(makePaginated());
+    Object.assign(mockSync, { isOnline: false, pendingCount: 2 });
+    try {
+      const { findByText, getByLabelText } = render(
+        <LearningMapScreen navigation={navigation} route={route} />,
+      );
+      await findByText(/Sin conexión · 2 cuestionarios guardados/);
+      await waitFor(() => getByLabelText(/El quetzal y la montaña/));
+    } finally {
+      Object.assign(mockSync, { isOnline: true, pendingCount: 0 });
+    }
   });
 
   it('navega a Reader al pulsar una lectura', async () => {

@@ -14,7 +14,8 @@ import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { borderRadius, colors, layout, spacing, touchTarget } from '../theme/colors';
 import { ReadingListItem } from '../types/api';
-import { apiClient } from '../api/client';
+import { useSync } from '../offline/SyncContext';
+import { SyncStatusBanner } from '../components/SyncStatusBanner';
 import { isAborted } from '../api/errors';
 import { ReadingCard } from '../components/ReadingCard';
 import { ErrorState, EmptyState, LoadingState } from '../components/ui/ScreenState';
@@ -35,6 +36,7 @@ const COMPREHENSION_FILTERS = [
 const PAGE_SIZE = 20;
 
 export function LearningMapScreen({ navigation }: Props) {
+  const { repository, contentVersion, syncNow } = useSync();
   const [filter, setFilter] = useState<string>('ALL');
   const [readings, setReadings] = useState<ReadingListItem[]>([]);
   const [page, setPage] = useState(1);
@@ -61,11 +63,13 @@ export function LearningMapScreen({ navigation }: Props) {
       else setIsLoading(true);
 
       try {
-        const result = await apiClient.getReadings({
+        // Deslizar para actualizar baja contenido nuevo si hay datos; la lista siempre
+        // se arma desde lo descargado, así que sin conexión sigue funcionando.
+        if (mode === 'refresh') await syncNow();
+        const result = await repository.getReadings({
           comprehensionLevel: filter,
           page: targetPage,
           limit: PAGE_SIZE,
-          signal: controller.signal,
         });
         if (runId !== runIdRef.current) return;
 
@@ -84,13 +88,14 @@ export function LearningMapScreen({ navigation }: Props) {
         }
       }
     },
-    [filter],
+    [filter, repository, syncNow],
   );
 
+  // `contentVersion` sube cuando una sincronización trae lecturas nuevas.
   useEffect(() => {
     void load(1, 'load');
     return () => controllerRef.current?.abort();
-  }, [load]);
+  }, [load, contentVersion]);
 
   const handleEndReached = useCallback(() => {
     if (isLoading || isLoadingMore || isRefreshing) return;
@@ -123,6 +128,8 @@ export function LearningMapScreen({ navigation }: Props) {
           Supera cada reto de comprensión, acumula puntos y eleva tu nivel.
         </Text>
       </View>
+
+      <SyncStatusBanner />
 
       <View style={styles.filterContainer}>
         <Text style={styles.filterSectionTitle}>Nivel de Comprensión Lector</Text>

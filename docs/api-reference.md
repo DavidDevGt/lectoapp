@@ -47,6 +47,7 @@ Endpoints de listado aceptan query params:
 | 409 | Conflict — Conflicto (email duplicado, etc.) |
 | 429 | Too Many Requests — Rate limit excedido |
 | 500 | Internal Server Error — Error inesperado |
+| 502 | Bad Gateway — Falló un servicio externo (p. ej. Ollama no responde o excedió los 120 s) |
 
 ---
 
@@ -530,9 +531,12 @@ Enviar respuestas de un cuestionario.
     { "questionId": "clxq002...", "selectedAnswer": "c" },
     { "questionId": "clxq003...", "selectedAnswer": "b" }
   ],
-  "timeSpentSec": 245
+  "timeSpentSec": 245,
+  "clientAttemptId": "m3k9x2-1f3a9c0b7d2e4a6c8b1d5e7f"
 }
 ```
+
+`clientAttemptId` es opcional (8–64 caracteres). La app móvil lo genera por intento y **reenvía el mismo id** hasta recibir respuesta, así que un envío repetido (conexión cortada tras llegar al servidor) **no duplica** el intento ni los puntos: el servidor responde con el resultado ya guardado, con `rewards.pointsEarned: 0` e `isNewCompletion: false`. Todas las escrituras del envío van en una sola transacción.
 
 **Response 200:**
 ```json
@@ -691,6 +695,54 @@ Listar todos los usuarios.
 **Roles:** ADMIN only
 
 **Query Params:** page, limit, role, search (por nombre o email)
+
+---
+
+## 5b. Sync (`/api/sync`) — contenido para la app offline-first
+
+### GET `/api/sync/content`
+Delta de contenido descargable. La app móvil lo llama al tener conexión y guarda el resultado en SQLite.
+
+**Auth:** Bearer token  
+**Roles:** STUDENT only
+
+**Query Params:**
+| Param | Tipo | Descripción |
+|-------|------|-------------|
+| since | ISO 8601 con zona (opcional) | `serverTimestamp` de la sincronización anterior. Sin él se baja todo el catálogo publicado |
+
+**Response 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "serverTimestamp": "2026-11-30T20:00:00.000Z",
+    "publishedIds": ["clx1...", "clx2..."],
+    "readings": [
+      {
+        "id": "clx1...",
+        "title": "El quetzal y la montaña",
+        "content": "...",
+        "comprehensionLevel": "LITERAL",
+        "progressionLevel": "BEGINNER",
+        "coverImageUrl": null,
+        "estimatedTimeMin": 5,
+        "order": 1,
+        "updatedAt": "2026-11-01T10:00:00.000Z",
+        "questions": [
+          { "id": "clxq1...", "statement": "...", "type": "MULTIPLE_CHOICE", "options": [{ "id": "a", "text": "..." }], "order": 1 }
+        ]
+      }
+    ]
+  },
+  "error": null
+}
+```
+
+- `readings`: solo las lecturas publicadas **nuevas o modificadas** desde `since` (cambió la lectura o alguna de sus preguntas aprobadas; borrar una pregunta también actualiza la lectura), cada una con **todas** sus preguntas aprobadas.
+- `publishedIds`: ids de todas las lecturas publicadas hoy. Lo que la app tenga y no esté aquí (despublicado, archivado o borrado) se elimina del celular.
+- `serverTimestamp` se toma **antes** de consultar, así una edición concurrente nunca se pierde entre dos sincronizaciones.
+- Las preguntas **nunca** incluyen `correctAnswer` ni `explanation`: la calificación ocurre solo en el servidor (`POST /api/progress/submit`).
 
 ---
 

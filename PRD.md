@@ -208,7 +208,7 @@ Nivel 2: Intermedio
 | **Dispositivos** | Android mínimo | Android 8.0 (API 26) |
 | **Dispositivos** | RAM mínima | 2 GB |
 | **Tamaño** | APK size | < 30 MB |
-| **Offline** | Caché de lecturas ya descargadas | Lectura disponible offline |
+| **Offline** | Lecturas descargadas y cuestionarios contestables sin conexión; se califican al sincronizar | Lectura y quiz disponibles offline |
 | **Seguridad** | Datos de menores | Cumplir lineamientos de privacidad del MINEDUC |
 | **Idioma** | Interfaz | Español (Guatemala) |
 

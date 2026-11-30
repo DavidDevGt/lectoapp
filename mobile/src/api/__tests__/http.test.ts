@@ -98,6 +98,20 @@ describe('capa HTTP', () => {
     expect(httpSession.get()).toBeNull();
   });
 
+  it('NO cierra la sesión cuando el refresh falla por falta de red (modo offline)', async () => {
+    httpSession.set({ accessToken: 'viejo', refreshToken: 'vivo' });
+    const onExpired = jest.fn();
+    httpSession.onExpired(onExpired);
+
+    mockFetch
+      .mockResolvedValueOnce(jsonResponse({ success: false, data: null, error: 'expirado' }, 401))
+      .mockRejectedValueOnce(new TypeError('Network request failed'));
+
+    await expect(apiClient.getMyProgress()).rejects.toMatchObject({ kind: 'offline' });
+    expect(onExpired).not.toHaveBeenCalled();
+    expect(httpSession.get()).toEqual({ accessToken: 'viejo', refreshToken: 'vivo' });
+  });
+
   it('adjunta el token a las peticiones autenticadas y lo omite en el login', async () => {
     httpSession.set({ accessToken: 'abc', refreshToken: 'def' });
     mockFetch.mockResolvedValue(jsonResponse({ success: true, data: {}, error: null }));

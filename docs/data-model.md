@@ -275,6 +275,8 @@ model QuizAttempt {
   percentage     Float // score / totalQuestions * 100
   passed         Boolean // percentage >= 70
   timeSpentSec   Int? // Tiempo en segundos
+  // Id generado por el cliente offline: reintentar el envío no duplica el intento
+  clientAttemptId String?
   answers        Json // [{ questionId, selectedAnswer, isCorrect }]
 
   // Relaciones
@@ -289,6 +291,7 @@ model QuizAttempt {
   @@index([userId])
   @@index([readingId])
   @@index([userId, readingId])
+  @@unique([userId, clientAttemptId])
   @@map("quiz_attempts")
 }
 

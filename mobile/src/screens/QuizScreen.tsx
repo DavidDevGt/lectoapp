@@ -15,12 +15,11 @@ import * as Haptics from 'expo-haptics';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { borderRadius, colors, duration, layout, spacing, touchTarget } from '../theme/colors';
 import { SubmitProgressResult } from '../types/api';
-import { apiClient } from '../api/client';
-import { toUserMessage } from '../api/errors';
+import { ApiError, toUserMessage } from '../api/errors';
 import { CelebrationModal } from '../components/CelebrationModal';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/ScreenState';
-import { useAuth } from '../context/AuthContext';
+import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { RootStackParamList } from '../navigation/types';
@@ -30,20 +29,19 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Quiz'>;
 export function QuizScreen({ route, navigation }: Props) {
   const { readingId, title } = route.params;
   const insets = useSafeAreaInsets();
-  const { applyServerTotals } = useAuth();
+  const { repository, submitAttempt } = useSync();
   const reducedMotion = useReducedMotion();
 
-  const fetcher = useCallback(
-    (signal: AbortSignal) => apiClient.getReadingById(readingId, signal),
-    [readingId],
-  );
-  const { data: reading, error: loadError, isLoading, reload } = useAsyncData(fetcher, [readingId]);
+  const fetcher = useCallback(() => repository.getReadingById(readingId), [repository, readingId]);
+  const { data: reading, error: loadError, isLoading, reload } = useAsyncData(fetcher, [readingId, repository]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<unknown>(null);
   const [result, setResult] = useState<SubmitProgressResult | null>(null);
+  // Las respuestas quedaron en el celular y el servidor aún no las califica (sin datos).
+  const [savedForLater, setSavedForLater] = useState(false);
   const [resultVisible, setResultVisible] = useState(false);
 
   const startedAtRef = useRef(Date.now());
@@ -121,26 +119,37 @@ export function QuizScreen({ route, navigation }: Props) {
     setSubmitError(null);
     try {
       const timeSpentSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
-      const response = await apiClient.submitQuiz(reading.id, userAnswers, timeSpentSec);
-      setResult(response);
-      setResultVisible(true);
-      // Los totales son los del servidor; la app nunca suma puntos por su cuenta.
-      applyServerTotals({
-        totalPoints: response.rewards.totalPoints,
-        currentLevel: response.rewards.newLevel ?? undefined,
-      });
-      void Haptics.notificationAsync(
-        response.attempt.passed
-          ? Haptics.NotificationFeedbackType.Success
-          : Haptics.NotificationFeedbackType.Warning,
-      );
+      // El intento se guarda SIEMPRE en el celular; si hay datos se envía y se califica ya.
+      // Los totales y la nota son los del servidor: la app nunca califica por su cuenta.
+      const attempt = await submitAttempt(reading.id, userAnswers, timeSpentSec);
+
+      if (attempt.status === 'synced' && attempt.result) {
+        setResult(attempt.result);
+        setResultVisible(true);
+        void Haptics.notificationAsync(
+          attempt.result.attempt.passed
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning,
+        );
+      } else if (attempt.status === 'rejected') {
+        // El servidor entendió el intento y lo rechazó (p. ej. la lectura cambió).
+        throw new ApiError(
+          'validation',
+          'La lectura cambió mientras la contestabas. Actualiza las lecturas y repite el cuestionario.',
+        );
+      } else {
+        setSavedForLater(true);
+        AccessibilityInfo.announceForAccessibility(
+          'Tus respuestas quedaron guardadas. Se calificarán cuando tengas conexión.',
+        );
+      }
     } catch (caught) {
       setSubmitError(caught);
       AccessibilityInfo.announceForAccessibility(toUserMessage(caught));
     } finally {
       setIsSubmitting(false);
     }
-  }, [reading, userAnswers, applyServerTotals]);
+  }, [reading, userAnswers, submitAttempt]);
 
   const handleNext = () => {
     if (!isLastQuestion) {
@@ -178,6 +187,17 @@ export function QuizScreen({ route, navigation }: Props) {
         error={loadError}
         onRetry={reload}
         secondaryAction={{ label: 'Volver a la lectura', onPress: leaveQuiz }}
+      />
+    );
+  }
+
+  if (savedForLater) {
+    return (
+      <EmptyState
+        emoji="💾"
+        title="¡Respuestas guardadas!"
+        message="No hay conexión ahora. Tu cuestionario está seguro en tu celular y se calificará solo cuando tengas datos."
+        action={{ label: 'Volver a mis lecturas', onPress: leaveQuiz }}
       />
     );
   }
