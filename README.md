@@ -29,7 +29,7 @@
 
 ## 🌟 Visión del Producto
 
-En Guatemala y América Latina, más del 60% de los estudiantes de nivel primario y secundario leen de manera mecánica sin comprender a profundidad los textos ni desarrollar pensamiento crítico. **LectoApp** fue concebido y desarrollado para resolver esta problemática de raíz:
+En Guatemala, saber leer no basta para comprender. En la evaluación regional ERCE 2019, el 60,7 % de los estudiantes de 3.º de primaria quedó en el nivel más bajo de lectura, y en 6.º el nivel más bajo pasó de 20,5 % (2013) a 38,8 % (2019). En Graduandos 2024, el 64,47 % no alcanzó el logro en Lectura (DIGEDUCA-MINEDUC; fuentes y límites en [`docs/brand/investigacion.md`](docs/brand/investigacion.md)). **LectoApp** fue concebido y desarrollado para resolver esta problemática de raíz:
 
 1. **Autonomía Editorial Total:** Permite al equipo docente y administrativo crear, auditar, generar con IA y publicar lecturas y cuestionarios sin depender de desarrolladores ni terceros.
 2. **Progresión Pedagógica Estructurada:** Mide y entrena las tres dimensiones fundamentales de la lectura: *Literal*, *Inferencial* y *Crítica*.

@@ -110,7 +110,7 @@
 - **Hallazgo:** la afirmación «más del 60 % de los estudiantes leen de manera mecánica sin comprender» no tiene fuente.
 - **Evidencia:** dos búsquedas independientes (con la frase exacta y por tema) no la encontraron en ninguna fuente oficial ni académica. Lo único con «60 %» es una nota de prensa de marzo de 2024 donde una empresa de tutorías dice «hasta el 60 %» para México y Centroamérica.
 - **Cifras oficiales cercanas, que miden otra cosa:** 60,7 % de 3.º en Nivel I (ERCE 2019) **[P]**; 64,47 % de «No Logro» en Graduandos 2024 **[P]**.
-- **Implicación:** **sustituir la cifra** en `README.md` y `portfolio/` por una verificable. Requiere tu aprobación para editar. Lo propongo al cerrar la fase.
+- **Implicación:** sustituir la cifra por una verificable. **Aplicado el 30-nov-2026** en `README.md` (única aparición; el portfolio no la contenía). El 60 % de `PRD.md` es otra métrica (meta de aprobación al primer intento) y no cambia.
 
 ### 4.1 Qué habilidades debe desarrollar la app y cómo representar el aprendizaje (interpretación)
 - **Hecho:** el marco oficial define literal (información explícita), inferencial (información implícita) y crítica (evaluar y juzgar el contenido o los recursos del texto) [P].
@@ -291,6 +291,8 @@
 14. **(ética/legal)** No generar imágenes de trajes, personas o glifos mayas con IA para producción final sin revisión cultural. El estatus legal de las obras con IA en Guatemala **no se investigó**.
 
 ### 11.2 Mecanismo de revisión cultural (propuesta; no es un protocolo oficial)
+> **Decisión del cliente (30-nov-2026): no se contactará a terceros.** El consejo descrito abajo queda como protocolo **diferido**: se activa si en el futuro se quiere incluir elementos de la columna B (sección 9.1). Mientras tanto, el equipo aplica la checklist de 16 puntos del anexo 2.8 y se queda dentro de la columna A.
+
 - **Quién:** consejo de 5-7 personas: 2-3 de comunidades mayas (incluida una tejedora o artesana, y un guía espiritual cuando haya contenido ceremonial), 1 lingüista o hablante vinculado a la ALMG, 1 especialista en Popol Vuh, 1 docente de educación bilingüe intercultural, 1 abogado (sin voto cultural) y 1 secretaría del equipo (sin voto).
 - **Qué se revisa:** nombre, logo, mascota, paleta si evoca textiles, todo ítem de avatar con vestimenta, ilustraciones del Popol Vuh, textos en idiomas mayas y cualquier símbolo, glifo o patrón.
 - **Cuándo:** antes del diseño (brief y moodboard), en bocetos, en preproducción, y después de publicar (canal de reporte permanente y revisión anual). Un hallazgo grave en preproducción detiene la publicación.
@@ -335,7 +337,7 @@
 3. **Sin ranking público.** Si el cliente exige comparación, que sea voluntaria y colaborativa (H19, H12 sobre desigualdad económica).
 4. **Sin compras que condicionen el progreso.** La tienda de avatares no puede sentirse como presión económica en un país donde el 64,7 % de los menores vive en pobreza (H12). El progreso académico es el protagonista; las recompensas, secundarias.
 5. **Contenido multilingüe como capacidad del sistema** (H16, H2), aunque el MVP salga en español. Los nombres y textos en idiomas mayas se validan con la ALMG.
-6. **Corregir la cifra del README y del portfolio** (H9). Requiere tu visto bueno.
+6. **Cifra del README corregida** (H9), ya aplicada.
 
 ### Diseño
 7. **Los niveles se distinguen por forma, icono y etiqueta, nunca solo por color** (H20). Es un cambio sobre lo que hoy existe.
@@ -349,7 +351,7 @@
 13. **Concepto de partida: «leer es entretejer sentido».** Idea de entrelazar hilos (literal, inferencial, crítico) con una geometría propia de líneas que se cruzan, **sin rombos, grecas ni formas de traje**. Prueba de control: una tejedora que viera el diseño no debería reconocer una comunidad ni un diseño.
 14. **Paleta del territorio, no postal turística:** tonos de volcán, lago, bosque nuboso, tierra y verde jade; tintes naturales (añil, cochinilla, achiote) como inspiración, sin replicar combinaciones de un traje.
 15. **Personajes cotidianos de distintos pueblos con ropa de diario, no figuras «ancestrales».** Si aparece un traje, con consulta y sin inventar uno «genérico».
-16. **Camino de co-creación (opcional pero fuerte):** una colaboración formal y remunerada con una asociación de tejedoras, la ALMG o docentes mayas convertiría el riesgo cultural en un activo de marca.
+16. **Sin co-creación externa (decisión del cliente, 30-nov-2026):** no se contactará a la ALMG, asociaciones de tejedoras ni docentes mayas. Consecuencia de diseño: **la identidad se limita a los elementos de la columna A de la sección 9.1** (inspiración abstracta propia). Todo lo de la columna B queda fuera hasta que exista una revisión externa, y lo de la columna C, siempre. Esto afecta a idiomas mayas (no se incluyen palabras ni audio sin validar), al Popol Vuh (solo la adaptación propia ya existente) y a los trajes en la tienda de avatares (ninguno).
 17. **Tono:** respetuoso, sin caricaturizar el habla chapina. Los modismos se usan con criterio y se prueban con docentes y estudiantes de distintas regiones.
 18. **Lo que no se usa:** nawales, glifos, calendario, «tipografía maya», patrones de stock, ni «inspirado en el huipil de X»; bandera ni escudo.
 
