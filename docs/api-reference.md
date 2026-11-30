@@ -876,62 +876,68 @@ Equipar (o desequipar) un accesorio ya comprado. Solo puede haber un ítem equip
 
 ---
 
-## 9. AI — Generación de Preguntas (`/api/ai`) — Fase 2
+## 9. AI — Generación de Preguntas (`/api/ai`) — ✅ Implementado (síncrono)
 
 **Flujo completo (draft → review → approve):**
 
-1. Admin llama `POST /api/ai/generate` → se encola un job.
-2. El worker genera las preguntas con Gemini y las **persiste directamente** como filas `Question` con `isAiGenerated: true` y `status: DRAFT`, asociadas al `readingId`.
-3. Admin consulta `GET /api/ai/jobs/:jobId` para saber cuándo terminó, y luego revisa las preguntas con `GET /api/readings/:readingId/questions?status=DRAFT`.
+1. Admin llama `POST /api/ai/generate`. La petición **espera** a que Ollama (inferencia local) termine.
+2. El servidor persiste las preguntas generadas como filas `Question` con `isAiGenerated: true` y `status: DRAFT`, asociadas al `readingId`, y las devuelve en la respuesta.
+3. Admin las revisa con `GET /api/readings/:readingId/questions?status=DRAFT`.
 4. Admin edita si hace falta (`PUT /api/readings/:readingId/questions/:id`) y aprueba una por una con `PATCH /api/readings/:readingId/questions/:id/approve`.
 5. Solo entonces esas preguntas cuentan para el mínimo de 5 requerido en `PATCH /api/readings/:id/publish`.
 
-### POST `/api/ai/generate`
-Generar preguntas con IA para una lectura.
+> 🔲 **Fase 2:** pasar a ejecución asíncrona con cola (BullMQ, requiere Redis — ADR-008/009): `POST` respondería `202` con un `jobId` y habría un `GET /api/ai/jobs/:jobId` para consultar el estado. Ese contrato **no existe todavía**.
 
-**Auth:** Bearer token  
+### POST `/api/ai/generate`
+Generar preguntas con IA para una lectura. El modelo recibe el título, el contenido y el `comprehensionLevel` de la lectura; el nivel no se envía en el body.
+
+**Auth:** Bearer token
 **Roles:** ADMIN only
+**Rate limit:** 3 solicitudes por minuto
 
 **Body:**
 ```json
 {
   "readingId": "clx1234...",
-  "comprehensionLevel": "INFERENTIAL",
-  "numberOfQuestions": 10
+  "count": 5
 }
 ```
 
-**Response 202 (Accepted):**
+| Campo | Tipo | Regla |
+|-------|------|-------|
+| `readingId` | string | Requerido. Lectura existente y no eliminada |
+| `count` | integer | Opcional, 1–10, por defecto 5 |
+
+**Response 201:** lista de las preguntas creadas, con la forma de `Question` de la sección de Questions
 ```json
 {
   "success": true,
-  "data": {
-    "jobId": "job_abc123",
-    "status": "PROCESSING",
-    "message": "Generando preguntas... Esto puede tomar 10-30 segundos."
-  },
+  "data": [
+    {
+      "id": "clxq010...",
+      "readingId": "clx1234...",
+      "statement": "¿Qué ocurrió primero en la historia?",
+      "type": "MULTIPLE_CHOICE",
+      "options": [{ "id": "a", "text": "..." }, { "id": "b", "text": "..." }],
+      "correctAnswer": "a",
+      "explanation": "...",
+      "order": 6,
+      "status": "DRAFT",
+      "isAiGenerated": true
+    }
+  ],
   "error": null
 }
 ```
 
-### GET `/api/ai/jobs/:jobId`
-Consultar estado de un job de generación. Al completarse, las preguntas ya existen en la base de datos (`status: DRAFT`) — este endpoint solo informa el progreso y devuelve sus IDs para que el admin navegue directo a revisarlas.
-
-**Response 200:**
-```json
-{
-  "success": true,
-  "data": {
-    "jobId": "job_abc123",
-    "status": "COMPLETED",
-    "readingId": "clx1234...",
-    "createdQuestionIds": ["clxq010...", "clxq011...", "clxq012..."]
-  },
-  "error": null
-}
-```
-
-**Estados posibles de `status`:** `PROCESSING` | `COMPLETED` | `FAILED`
+**Errores:**
+| Código | Error |
+|--------|-------|
+| 400 | Body inválido (Zod), o Ollama no respondió / devolvió algo que no es JSON (`Error al comunicarse con la IA de Ollama`) |
+| 401 | Token ausente o expirado |
+| 403 | El usuario no es ADMIN |
+| 404 | Lectura no encontrada |
+| 429 | Más de 3 solicitudes por minuto |
 
 ---
 

@@ -18,11 +18,11 @@ LectoApp sigue una **arquitectura de tres capas** con una API REST central como 
 │                       CLIENTES                               │
 │                                                              │
 │  ┌─────────────────────┐     ┌─────────────────────────┐    │
-│  │   App Móvil Flutter  │     │  Panel Admin React/Vite  │   │
+│  │   App Móvil Expo     │     │  Panel Admin React/Vite  │   │
 │  │   (Estudiante)       │     │  (Administrador)         │   │
 │  │   Android 8+         │     │  Web (Chrome/Firefox)    │   │
-│  │   🔲 Fase 2 (no      │     │  ✅ Implementado          │   │
-│  │      iniciado)       │     │                          │   │
+│  │   ✅ Implementado   │     │  ✅ Implementado          │   │
+│  │                      │     │                          │   │
 │  └──────────┬──────────┘     └──────────┬──────────────┘    │
 │             │                            │                   │
 └─────────────┼────────────────────────────┼───────────────────┘
@@ -68,9 +68,9 @@ Quién usa el sistema y con qué sistemas externos habla — sin entrar todavía
                                │ usa
                                ▼
    ┌───────────────┐   ┌──────────────────┐   ┌───────────────────┐
-   │ Google Play    │◄──┤                  ├──►│  Gemini API        │
-   │ Store          │   │                  │   │  (Google)          │
-   │ (distribución  │   │    LectoApp      │   │  🔲 Fase 2         │
+   │ Google Play    │◄──┤                  ├──►│  Ollama (local)    │
+   │ Store          │   │                  │   │  (self-hosted)     │
+   │ (distribución  │   │    LectoApp      │   │  ✅ Implementado   │
    │  🔲 Fase 2)    │   │  (este sistema)  │   │  genera preguntas  │
    └───────────────┘   │                  │   └───────────────────┘
                         │                  │
@@ -90,7 +90,7 @@ Quién usa el sistema y con qué sistemas externos habla — sin entrar todavía
 
 ### 1.2 Vista de Contenedores (C4 Nivel 2)
 
-El diagrama de la sección 1 (arriba) **es** la vista de contenedores: cada caja de segundo nivel (App Móvil, Panel Admin, API REST, PostgreSQL, disco local/GCS, Redis, Gemini API) es un "contenedor" en términos C4 — una unidad desplegable de forma independiente, con su propia tecnología. No se duplica aquí para evitar que los dos diagramas diverjan con el tiempo; cualquier cambio de contenedores se hace en la sección 1.
+El diagrama de la sección 1 (arriba) **es** la vista de contenedores: cada caja de segundo nivel (App Móvil, Panel Admin, API REST, PostgreSQL, disco local, Redis, Ollama) es un "contenedor" en términos C4 — una unidad desplegable de forma independiente, con su propia tecnología. No se duplica aquí para evitar que los dos diagramas diverjan con el tiempo; cualquier cambio de contenedores se hace en la sección 1.
 
 ---
 
@@ -151,7 +151,7 @@ PostgreSQL
 | `progress` | Tracking de avance, intentos, puntajes, rachas, level-up | Prisma | ✅ Implementado |
 | `media` | Upload de imágenes (magic-byte validation, role matrix) | StorageProvider | ✅ Implementado (`LocalDiskStorageProvider` 100% Self-Hosted) |
 | `stats` | Dashboard de métricas para admin | Prisma | ✅ Implementado |
-| `ai` | Generación de preguntas con Ollama (Local LLM) | Ollama API, Queue | 🔲 Fase 2 |
+| `ai` | Generación de preguntas con Ollama (Local LLM). Síncrona: la petición espera la inferencia | Ollama API, Prisma | ✅ Implementado (cola BullMQ: 🔲 Fase 2, ADR-009) |
 | `gamification` | Puntos, leaderboard, tienda (Fase 3) | Prisma, Redis | 🔲 Fase 3 |
 
 #### Manejo de errores centralizado
@@ -218,44 +218,30 @@ admin/src/
 
 ---
 
-### 3.3 App Móvil — Flutter
+### 3.3 App Móvil — React Native (Expo)
 
-#### Arquitectura: Clean Architecture adaptada
+#### Estructura real (`mobile/src/`)
 
 ```
-mobile/lib/
-├── core/                    # Fundaciones
-│   ├── config/              # Environment, API URLs
-│   ├── theme/               # Colores, tipografía, espaciado
-│   ├── constants/           # Constantes de la app
-│   ├── errors/              # Excepciones y failures
-│   └── network/             # Dio client, interceptors
-│
-├── data/                    # Capa de datos
-│   ├── datasources/         # Remote (API) y Local (SharedPrefs/SQLite)
-│   ├── models/              # Modelos JSON (fromJson/toJson)
-│   └── repositories/        # Implementación de los repos
-│
-├── domain/                  # Capa de dominio (pura Dart, sin dependencias)
-│   ├── entities/            # Entidades de negocio
-│   ├── repositories/        # Contratos (interfaces abstractas)
-│   └── usecases/            # Casos de uso
-│
-├── presentation/            # Capa de presentación
-│   ├── screens/             # Pantallas completas
-│   ├── widgets/             # Widgets reutilizables
-│   ├── providers/           # Riverpod providers
-│   └── routes/              # GoRouter configuration
-│
-└── main.dart                # Entry point
+mobile/src/
+├── api/             # http.ts (timeout, refresh con rotación, errores tipados), client.ts, tokenStore.ts (SecureStore)
+├── components/      # Componentes reutilizables (ReadingCard, Badge, CelebrationModal, ui/)
+├── config/          # env.ts — URL base de la API y timeout
+├── context/         # AuthContext — sesión del estudiante (Context API)
+├── hooks/           # Hooks de datos y de UI
+├── navigation/      # RootNavigator (Stack + Tabs, deep linking) y tipos de rutas
+├── screens/         # Login, Register, LearningMap, Reader, Quiz, Profile
+├── theme/           # Colores y tokens de diseño
+└── types/           # Tipos del contrato de la API
 ```
 
 #### Patrones clave
-- **Estado**: Riverpod (providers tipados, auto-dispose)
-- **Navegación**: GoRouter (declarativa, deep linking ready)
-- **HTTP**: Dio con interceptors para auth (auto-refresh de JWT)
-- **Offline**: Caché local de lecturas ya descargadas (SharedPreferences + SQLite)
-- **Imágenes**: CachedNetworkImage (caché automático)
+- **Estado**: Context API + hooks. Sin librería de estado global
+- **Navegación**: React Navigation 7 (native-stack + bottom-tabs)
+- **HTTP**: `fetch` con timeout por petición; un 401 dispara un único refresh compartido entre peticiones concurrentes
+- **Tokens**: `expo-secure-store`
+- **Listas**: `FlatList` para listas de largo variable (rendimiento en gama baja)
+- **Offline**: 🔲 pendiente (Sprint 5, ver `TASKS.md`)
 
 ---
 
@@ -304,7 +290,7 @@ Admin (React)                  API (Express)              BD (PostgreSQL)
 No hay caché — `GET /api/readings/:id` pega directo a Postgres en Fase 1. Redis para cachear lecturas (inmutables una vez publicadas) es una optimización de Fase 2 (ver sección 7), no algo que exista hoy.
 
 ```
-Estudiante (Flutter, 🔲 no iniciado)   API (Express) ✅          PostgreSQL
+Estudiante (Expo, ✅ implementado)    API (Express) ✅          PostgreSQL
      │                                     │                          │
      ├── GET /api/readings/:id ──────────► │                          │
      │                                     ├── readingService         │
@@ -335,42 +321,30 @@ Estudiante (Flutter, 🔲 no iniciado)   API (Express) ✅          PostgreSQL
      │       levelUp, newLevel } } ────────┤                          │
 ```
 
-### 4.3 Flujo: Generación de preguntas con IA (Fase 2 — diseño, no implementado)
+### 4.3 Flujo: Generación de preguntas con IA (✅ implementado, síncrono)
 
-El request HTTP **no espera** a Gemini — ADR-008 decide explícitamente encolar el trabajo (BullMQ) porque la generación puede tardar 5–15s. El endpoint devuelve `202 Accepted` con un `jobId` de inmediato; el resultado se persiste directo en la base de datos con `status: DRAFT`, no se retorna en la respuesta del job. Contrato completo en `docs/api-reference.md` sección 9.
+El request HTTP **espera** a Ollama: `POST /api/ai/generate` (solo ADMIN, 3 solicitudes/min por `aiRateLimiter`) lee la lectura, pide las preguntas al modelo local, las sanitiza con `sanitizePlainText` y las inserta con `status: DRAFT` e `isAiGenerated: true`. Responde `201` con las preguntas creadas. Pasar a una cola asíncrona (BullMQ, `202 Accepted` + `jobId`) es una mejora de Fase 2 que depende de Redis (ADR-008, ADR-009). Contrato en `docs/api-reference.md` sección 9.
 
 ```
-Admin (React)              API (Express)          Cola (BullMQ)      Gemini API        Postgres
-     │                          │                       │                 │                │
-     ├── POST /api/ai/     ───► │                       │                 │                │
-     │   generate               │                       │                 │                │
-     │   { readingId, level,    ├── Encolar job ───────►│                 │                │
-     │     numberOfQuestions }  │                       │                 │                │
-     │ ◄── 202 { jobId,     ────┤  (el HTTP request termina AQUÍ — no bloquea)              │
-     │      status: PROCESSING }│                       │                 │                │
-     │                          │                       │                 │                │
-     │                          │                       ├── Leer texto ──────────────────► │
-     │                          │                       │ ◄──────────────────────────────── │
-     │                          │                       ├── Prompt ──────►│                │
-     │                          │                       │ ◄── questions[]─┤                │
-     │                          │                       ├── INSERT Question ──────────────► │
-     │                          │                       │   isAiGenerated: true,            │
-     │                          │                       │   status: DRAFT (sin revisar)     │
-     │                          │                       │                 │                │
-     │  [Admin hace polling]    │                       │                 │                │
-     ├── GET /api/ai/       ───►│                       │                 │                │
-     │   jobs/:jobId             ├── Consultar estado ──►│                 │                │
-     │ ◄── { status:        ────┤ ◄─────────────────────┤                 │                │
-     │      COMPLETED,          │                       │                 │                │
-     │      createdQuestionIds }│                       │                 │                │
-     │                          │                       │                 │                │
-     │  [Admin revisa cada una] │                       │                 │                │
-     ├── GET .../questions?  ──►│                       │                 │                │
-     │      status=DRAFT         │                       │                 │                │
-     ├── PATCH .../questions/   │                       │                 │                │
-     │   :id/approve ──────────►│── status: APPROVED ──────────────────────────────────────► │
-     │                          │                       │                 │                │
-     │  Solo entonces esta pregunta cuenta para el mínimo de 5 que exige PATCH .../publish  │
+Admin (React)              API (Express)                    Ollama (local)       Postgres
+     │                          │                                │                   │
+     ├── POST /api/ai/generate ►│                                │                   │
+     │   { readingId, count }   ├── Leer lectura ────────────────────────────────────►│
+     │                          │ ◄───────────────────────────────────────────────────┤
+     │                          ├── POST /api/generate ─────────►│                   │
+     │                          │   (prompt, format: json)       │                   │
+     │                          │ ◄── questions[] ───────────────┤                   │
+     │                          ├── INSERT Question × N ─────────────────────────────►│
+     │                          │   isAiGenerated: true, status: DRAFT (sin revisar)  │
+     │ ◄── 201 [Question × N] ──┤                                │                   │
+     │                          │                                │                   │
+     │  [Admin revisa cada una] │                                │                   │
+     ├── GET .../questions?  ──►│                                │                   │
+     │      status=DRAFT        │                                │                   │
+     ├── PATCH .../questions/   │                                │                   │
+     │   :id/approve ──────────►│── status: APPROVED ─────────────────────────────────►│
+     │                          │                                │                   │
+     │  Solo entonces esta pregunta cuenta para el mínimo de 5 que exige PATCH .../publish
 ```
 
 ---
@@ -390,9 +364,10 @@ Admin (React)              API (Express)          Cola (BullMQ)      Gemini API 
 - **Decisión:** JWT con refresh token rotation
 - **Razón:** App móvil stateless. No queremos depender de cookies. El refresh rotation previene token theft
 
-### ADR-004: Flutter vs. React Native
-- **Decisión:** Flutter
-- **Razón:** Mejor rendimiento en gama baja (compila a código nativo ARM), single codebase para futuro iOS, widget system más predecible
+### ADR-004: React Native (Expo) vs. Flutter
+- **Decisión:** React Native con Expo (SDK 54). Revisada al implementar: el plan original era Flutter y nunca se inició
+- **Razón:** Un solo lenguaje (TypeScript) en backend, admin y mobile; los tipos del contrato de la API se reutilizan sin traducirlos a Dart; Expo Go permite demos en dispositivo sin compilar
+- **Costo asumido:** Menor rendimiento que código nativo en Android de gama baja. Se mitiga con `FlatList`, evitando re-renders y probando en dispositivos reales (Sprint 5)
 
 ### ADR-005: Prisma vs. TypeORM vs. Knex
 - **Decisión:** Prisma
@@ -407,8 +382,8 @@ Admin (React)              API (Express)          Cola (BullMQ)      Gemini API 
 - **Razón:** El proyecto es una herramienta 100% Open Source y Self-Hosted sin dependencia de proveedores Cloud (GCP/S3). Las imágenes se almacenan en un volumen persistente local servido con encabezados de seguridad (CORP: cross-origin).
 
 ### ADR-008: Generación de IA con Ollama (Local LLM)
-- **Decisión:** Ollama REST API (`http://localhost:11434/api/generate`) + BullMQ (Redis-based job queue)
-- **Razón:** Privacidad total de datos, costo cero por token y cero dependencia de APIs de nube (sin cuotas de Gemini). Al ejecutarse localmente (e.g. modelos Llama 3.2, Mistral o Gemma 2), la inferencia se procesa de forma asíncrona mediante la cola de jobs.
+- **Decisión:** Ollama REST API (`http://localhost:11434/api/generate`). Hoy la llamada es síncrona; BullMQ (cola sobre Redis) queda para Fase 2 junto con Redis (ADR-009)
+- **Razón:** Privacidad total de datos, costo cero por token y cero dependencia de APIs de nube (sin cuotas de Gemini). Al ejecutarse localmente (e.g. modelos Llama 3.2, Mistral o Gemma 2), la inferencia corre en infraestructura propia. Mientras no exista la cola, la petición HTTP espera la inferencia, por eso el endpoint tiene un rate limit estricto.
 
 ### ADR-009: Redis diferido a Fase 2
 - **Decisión:** No instalar Redis en Fase 1, aunque `TECHSTACK.md` ya lo liste como dependencia planeada
@@ -539,7 +514,7 @@ Cada NFR de `PRD.md` sección 6, mapeado a la decisión arquitectónica que lo s
 | Uptime | 99.5% mensual | Hosting managed con auto-restart (Railway/Render, sección 13); `GET /health` para que el orquestador detecte caídas | 🔲 No aplicable todavía — no hay ambiente desplegado que medir |
 | Usuarios concurrentes Fase 1 | Hasta 5.000 | Servidor stateless → escalable horizontalmente sin sticky sessions; ver dimensionamiento sección 11 | ✅ El diseño lo soporta; 🔲 sin prueba de carga real |
 | Usuarios totales año 1 | Hasta 50.000 | Plan de escalamiento por fases (sección 7): connection pooling, cache, read replicas según haga falta | 🔲 Planeado, no necesario todavía (0 usuarios reales) |
-| Android mínimo / RAM | Android 8.0 (API 26) / 2GB | Flutter compila a ARM nativo (ADR-004); `ListView.builder` obligatorio (`CLAUDE.md`) | 🔲 Mobile no iniciado — el requisito está documentado, no verificado |
+| Android mínimo / RAM | Android 8.0 (API 26) / 2GB | App Expo/React Native (ADR-004); `FlatList` para listas largas (`mobile/AGENTS.md`) | ⚠️ App implementada pero sin probar en dispositivo real de gama baja (Sprint 5) |
 | Tamaño de APK | < 30MB | Sin librerías pesadas prohibidas (`TECHSTACK.md`); imágenes optimizadas del lado del servidor | 🔲 No aplicable — no existe APK todavía |
 | Offline | Lectura disponible sin conexión | Caché local (SQLite) de lecturas descargadas (sección 3.3) | 🔲 Diseñado, no implementado |
 | Privacidad de datos de menores | Cumplir MINEDUC | Modelo de datos minimalista (solo nombre/email/grado) — ver sección 6.3 | ⚠️ Postura razonable, **no** confirmación de cumplimiento real — lineamientos MINEDUC bloqueados en `TASKS.md` |
@@ -555,7 +530,7 @@ Orden de magnitud para conversar con el cliente sobre infraestructura — **no r
 
 | Fase | Usuarios | Carga estimada | Sizing sugerido |
 |---|---|---|---|
-| **Fase 1 — piloto** | Hasta 5.000 concurrentes | Con un uso típico educativo (sesiones cortas, picos en horario de clases, no 5.000 simultáneos reales todo el tiempo), esto es tráfico bajo-medio para una API REST stateless | 1 instancia de API (512MB–1GB RAM, 1 vCPU compartido) + Postgres managed en su tier de entrada (Neon/Supabase free o starter). El cuello de botella más probable es el tier gratuito de Gemini (60 RPM, ya documentado como bloqueado), no el servidor |
+| **Fase 1 — piloto** | Hasta 5.000 concurrentes | Con un uso típico educativo (sesiones cortas, picos en horario de clases, no 5.000 simultáneos reales todo el tiempo), esto es tráfico bajo-medio para una API REST stateless | 1 instancia de API (512MB–1GB RAM, 1 vCPU compartido) + Postgres managed en su tier de entrada (Neon/Supabase free o starter). El cuello de botella más probable es la inferencia de Ollama (síncrona, de varios segundos por petición y limitada a 3/min por `aiRateLimiter`), no el servidor |
 | **Fase 2 — 50k usuarios/año 1** | Uso disperso en el tiempo, no 50k concurrentes | 2–3 instancias de API detrás de load balancer (el diseño stateless lo permite sin cambios de código); PgBouncer para pooling de conexiones; Redis (ADR-009 se activa aquí) | Este es el punto donde vale la pena revisar si el tier gratuito/starter de la BD managed sigue alcanzando, según el volumen real observado en Fase 1 |
 | **Fase 3 — 100k+** | Requiere datos reales de Fase 2 para dimensionar en serio | Read replicas de Postgres, leaderboard en Redis Sorted Sets, cola de IA dedicada | No dimensionar en el vacío — usar métricas reales de `GET /api/stats/dashboard` (ya implementado) como input |
 
@@ -570,7 +545,7 @@ Riesgos de arquitectura/infraestructura — distintos de los riesgos de producto
 | ID | Riesgo | Probabilidad | Impacto | Mitigación |
 |----|--------|:---:|:---:|------------|
 | R-01 | Vendor lock-in (Railway/Neon/Upstash/GCS son todos reemplazables pero no gratis de migrar) | Media | Medio | Prisma abstrae el motor de BD; `StorageProvider` ya desacopla el almacenamiento de imágenes (ADR-007) — el patrón está probado, falta replicarlo si se agregan más dependencias externas |
-| R-02 | Rate limit de Gemini API (60 RPM tier gratuito) bloquea la generación de preguntas en Fase 2 | Alta | Medio | Cola con reintentos (BullMQ, ADR-008) + fallback manual ya aceptado por el cliente (`IDEA.md` sección 2.3) |
+| R-02 | La generación con IA es síncrona: la petición HTTP espera a Ollama y el `fetch` de `ai.service.ts` no tiene timeout, así que un modelo lento o caído deja la conexión colgada | Media | Medio | Rate limit de 3/min (`aiRateLimiter`) ya activo; pendiente: timeout con `AbortSignal` y cola con reintentos (BullMQ, ADR-008/009). Fallback manual ya aceptado por el cliente (`IDEA.md` sección 2.3) |
 | R-03 | Monolito modular = punto único de falla en runtime (no en el código — los módulos sí están desacoplados) | Baja | Alto | Hosting managed con auto-restart; los límites de módulo ya respetados (sección 3.1, revisados por el agente `arquitecto`) hacen que extraer un módulo a servicio aparte sea un refactor, no una reescritura, si algún día hace falta |
 | R-04 | ~~Sin sanitización de HTML en el contenido de lecturas~~ — **Resuelto**: `sanitizePlainText` (`shared/utils/sanitize-html.ts`, sobre `sanitize-html`) despoja todas las etiquetas de `reading.title`/`content`, `question.statement`/`explanation`/`options[].text` en `create`/`update` de ambos services, antes de persistir. Riesgo residual: si se agrega un editor rich-text a futuro, la función debe migrar de "despojar todo" a un allowlist explícito de tags — no es automático | — | — | Migrar a allowlist explícito el día que exista un editor rich-text real (mobile, admin, o el que sea); hasta entonces, texto plano es la política correcta |
 | R-05 | Entorno de desarrollo corre Node 24, `TECHSTACK.md` exige 20.x LTS | Media | Bajo | Alinear la versión antes de definir la imagen de producción; el código no usa ninguna API específica de Node 24, así que el downgrade no debería romper nada |

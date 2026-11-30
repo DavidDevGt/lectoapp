@@ -14,10 +14,9 @@
 
 | Tecnología | Versión | Notas |
 |-----------|---------|-------|
-| **Node.js** | 20.x LTS | NO usar versiones impares (21, 23) |
+| **Node.js** | 22.x LTS (`engines: >=22.13`) | NO usar versiones impares (21, 23) |
 | **TypeScript** | 5.x | `strict: true` obligatorio |
-| **Dart** | 3.x | Viene con Flutter SDK |
-| **Flutter** | 3.x stable | Canal stable, NO beta ni dev |
+| **React Native** | 0.81 | Vía Expo SDK 54 (`mobile/package.json`) |
 
 ---
 
@@ -67,7 +66,7 @@
 
 | Paquete | Versión | Propósito | Estado |
 |---------|---------|-----------|:---:|
-| `ollama` / `fetch` | native | Cliente API REST de Ollama (`http://localhost:11434`) | 🔲 Fase 2 — módulo `ai` (Ollama local inference) |
+| `ollama` / `fetch` | native | Cliente API REST de Ollama (`http://localhost:11434`) | ✅ Implementado — módulo `ai` (`fetch` nativo, sin SDK) |
 | `bullmq` | ^5.0 | Job queue para generación async de preguntas | 🔲 Fase 2 |
 
 ### Archivos y Storage
@@ -153,33 +152,30 @@
 
 ---
 
-## App Móvil — Flutter
+## App Móvil — React Native (Expo)
 
-### Dependencies (pubspec.yaml)
+Versiones exactas en `mobile/package.json`; esta tabla es el criterio de qué se acepta.
 
-| Paquete | Versión | Propósito |
-|---------|---------|-----------|
-| `flutter_riverpod` | ^2.0 | Estado reactivo |
-| `dio` | ^5.0 | HTTP client con interceptors |
-| `go_router` | ^14.0 | Navegación declarativa |
-| `shared_preferences` | ^2.0 | Key-value storage local |
-| `sqflite` | ^2.0 | SQLite para caché offline de lecturas |
-| `cached_network_image` | ^3.0 | Caché de imágenes con placeholder |
-| `flutter_secure_storage` | ^9.0 | Almacenamiento seguro de tokens |
-| `lottie` | ^3.0 | Animaciones (gamificación, celebraciones) |
-| `shimmer` | ^3.0 | Loading skeletons |
-| `google_fonts` | ^6.0 | Tipografías (Inter, Nunito) |
-| `fl_chart` | ^0.69 | Gráficas de progreso |
-| `connectivity_plus` | ^6.0 | Detección de conectividad |
+| Paquete | Propósito |
+|---------|-----------|
+| `expo` (~54) | Runtime, build y Expo Go |
+| `react-native` / `react` | UI |
+| `@react-navigation/native`, `native-stack`, `bottom-tabs` | Navegación (Stack + Tabs, deep linking) |
+| `expo-secure-store` | Almacenamiento seguro de tokens |
+| `expo-haptics` | Feedback háptico en el cuestionario |
+| `expo-constants`, `expo-splash-screen`, `expo-status-bar` | Configuración y arranque |
+| `react-native-screens`, `react-native-safe-area-context` | Requeridos por React Navigation |
+
+Sin librería de estado global (Context API) ni cliente HTTP externo (`fetch` propio en `src/api/http.ts`).
+🔲 Caché offline de lecturas: pendiente (Sprint 5); decidir librería cuando se aborde.
 
 ### Dev Dependencies
 
-| Paquete | Versión | Propósito |
-|---------|---------|-----------|
-| `flutter_test` | SDK | Testing |
-| `mockito` | ^5.0 | Mocking para tests |
-| `build_runner` | ^2.0 | Code generation |
-| `flutter_lints` | ^4.0 | Lint rules |
+| Paquete | Propósito |
+|---------|-----------|
+| `jest` + `jest-expo` | Test runner y preset de Expo |
+| `@testing-library/react-native` + `react-test-renderer` | Tests de componentes y pantallas |
+| `typescript` | `pnpm typecheck` (`tsc --noEmit`) |
 
 ---
 
@@ -192,8 +188,8 @@ Lista de proveedores objetivo — **ninguno está conectado todavía** (no hay a
 | **Hosting API** | Railway / Render | Servidor Node.js |
 | **Base de datos** | Neon / Supabase DB | PostgreSQL managed |
 | **Cache** | Upstash | Redis serverless |
-| **Storage** | Google Cloud Storage | Imágenes de lecturas y avatares |
-| **IA** | Google Gemini API | Generación de preguntas |
+| **Storage** | Disco local / Docker Volume (`LocalDiskStorageProvider`, ADR-007) | Imágenes de lecturas y avatares |
+| **IA** | Ollama (self-hosted: Docker, servidor de red o bare-metal) | Generación de preguntas |
 | **Monitoring** | Sentry | Error tracking |
 | **Analytics** | Firebase Analytics | Métricas de uso |
 | **Crash Reporting** | Firebase Crashlytics | Crashes de la app |

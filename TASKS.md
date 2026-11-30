@@ -1,7 +1,7 @@
 # TASKS.md — LectoApp Estado del Proyecto
 
 **Última actualización:** Agosto 2026 — auditoría completa de alineación docs↔código  
-**Fase actual:** Fase 1 MVP — Sprint 3 (Panel de Admin) completo, falta Sprint 4 (Mobile)
+**Fase actual:** Fase 1 MVP — Sprints 1–4 completos (backend, panel de admin y app móvil); sigue Sprint 5
 
 ---
 
@@ -39,7 +39,7 @@
 - [ ] Definir hosting y presupuesto operativo
 - [ ] Expediente de propuesta financiera (entrega: jueves 9)
 - [x] Inicializar proyecto admin
-- [ ] Inicializar proyecto mobile
+- [x] Inicializar proyecto mobile (React Native + Expo, Sprint 4)
 - [x] Pipeline de 6 agentes (especificador/codificador/limpiador/arquitecto/hardener/qa) definido en `.claude/agents/` — ver `AGENTS.md`
 
 ---
@@ -116,11 +116,11 @@
 
 ## Fase 2: IA y Editorial (Octubre – Noviembre 2026)
 
-- [ ] Integrar Google Gemini API
+- [x] Integrar Ollama (módulo `ai`, inferencia local self-hosted)
 - [ ] Diseñar prompts para generación por nivel (Literal/Inferencial/Crítico)
 - [ ] Implementar cola de jobs (BullMQ)
-- [ ] Endpoint: admin sube texto → IA genera preguntas (async)
-- [ ] UI: botón "Generar con IA" en el editor de lecturas
+- [x] Endpoint: `POST /api/ai/generate` genera preguntas con IA (síncrono; pasar a async con la cola de jobs)
+- [x] UI: botón "Generar con IA (Ollama)" en `QuestionsPage`
 - [ ] Flujo de revisión editorial (draft → review → approve)
 - [ ] Dashboard de métricas mejorado
 - [ ] Reportes básicos (lecturas más completadas, puntajes promedio)

@@ -165,6 +165,10 @@
       "$value": "#FEF3C7",
       "$type": "color"
     },
+    "color-pending-bg-hover": {
+      "$value": "#FDE68A",
+      "$type": "color"
+    },
     "color-pending-fg": {
       "$value": "#854D0E",
       "$type": "color"

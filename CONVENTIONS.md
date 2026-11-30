@@ -19,9 +19,9 @@
 | Archivos React (componentes) | PascalCase | `ReadingCard.tsx` |
 | Archivos React (hooks) | camelCase con "use" | `useReadings.ts` |
 | Archivos React (stores) | camelCase con "Store" | `authStore.ts` |
-| Archivos Dart (Flutter) | snake_case | `reading_screen.dart` |
+| Archivos React Native (pantallas) | PascalCase + "Screen" | `QuizScreen.tsx` |
 | Carpetas | kebab-case | `error-handling/` |
-| Tests | `*.test.ts` / `*_test.dart` | `reading.service.test.ts` |
+| Tests | `*.test.ts` / `*.test.tsx` | `reading.service.test.ts` |
 
 ### Código
 
@@ -413,60 +413,17 @@ hotfix/security   ← Corrección urgente en producción
 
 ---
 
-## 6. Convenciones de Flutter/Dart
+## 6. Convenciones de React Native (App Móvil)
 
-### Estructura de un Screen
+Reglas del paquete en `mobile/AGENTS.md`. Lo que aplica además de las convenciones de React (sección 7):
 
-```dart
-// presentation/screens/reading_screen.dart
-class ReadingScreen extends ConsumerWidget {
-  final String readingId;
-
-  const ReadingScreen({super.key, required this.readingId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final readingAsync = ref.watch(readingProvider(readingId));
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Lectura')),
-      body: readingAsync.when(
-        data: (reading) => _ReadingContent(reading: reading),
-        loading: () => const ReadingShimmer(),
-        error: (error, _) => ErrorView(message: error.toString()),
-      ),
-    );
-  }
-}
-
-// Widget privado — prefijo underscore
-class _ReadingContent extends StatelessWidget {
-  final Reading reading;
-  const _ReadingContent({required this.reading});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Text(
-        reading.content,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-    );
-  }
-}
-```
-
-### Naming en Dart
-
-| Tipo | Convención | Ejemplo |
-|------|-----------|---------|
-| Archivos | snake_case | `reading_screen.dart` |
-| Clases | PascalCase | `ReadingScreen` |
-| Variables | camelCase | `readingCount` |
-| Constantes | camelCase o UPPER_SNAKE | `maxRetries`, `API_URL` |
-| Providers | camelCase + Provider | `readingProvider` |
-| Widgets privados | _PascalCase | `_ReadingContent` |
+- **Pantallas** en `src/screens/` (`LoginScreen.tsx`); navegación y tipos de rutas en `src/navigation/`.
+- **Estilos** con `StyleSheet.create` al final del archivo; colores solo desde `src/theme/`, nunca literales.
+- **Listas** de largo variable con `FlatList`, nunca `ScrollView` + `.map()` (gama baja, 2 GB de RAM).
+- **HTTP** solo vía `src/api/http.ts`; las pantallas manejan `ApiError` y `AbortedError`, no los ignoran.
+- **Cancelación**: toda petición disparada desde un efecto recibe un `AbortSignal` y se cancela al desmontar.
+- **Accesibilidad**: `accessibilityRole` y `accessibilityLabel` en todo elemento interactivo; respetar `AccessibilityInfo` (p. ej. reduce motion) en animaciones.
+- **Tests** con `@testing-library/react-native`: consultar por rol/texto accesible antes que `testID`.
 
 ---
 
@@ -609,7 +566,7 @@ Reglas:
 - Un componente que solo usa `recharts` para renderizar (sin lógica propia que probar) se mockea con `admin/src/test/mockRecharts.tsx` en vez de renderizar SVGs reales en jsdom
 
 ### Naming de tests
-- Archivos: `*.test.ts` (backend), `*.test.tsx` (componentes/hooks de React), `*_test.dart` (Flutter)
+- Archivos: `*.test.ts` (backend), `*.test.tsx` (componentes/hooks de React) y de React Native (carpeta `__tests__/` junto al código en `mobile/`)
 - Describe: nombre del módulo/clase/componente
 - It: `should [expected behavior] when [condition]`
 - Nunca dejar tests con `it.skip` o `it.todo` sin crear un issue
