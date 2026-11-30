@@ -7,4 +7,5 @@ export {
   ConflictError,
   AccountLockedError,
   PayloadTooLargeError,
+  ExternalServiceError,
 } from './app-error';

@@ -1,7 +1,7 @@
 import { PrismaClient, Question, QuestionType } from '../../generated/prisma';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
-import { NotFoundError, ValidationError } from '../../shared/errors';
+import { ExternalServiceError, NotFoundError } from '../../shared/errors';
 import { sanitizePlainText } from '../../shared/utils/sanitize-html';
 
 export interface OllamaGeneratedQuestion {
@@ -14,6 +14,8 @@ export interface OllamaGeneratedQuestion {
 
 const DEFAULT_OLLAMA_URL = 'http://localhost:11434';
 const OLLAMA_DEFAULT_PORT = '11434';
+// La generación local en CPU puede tardar; pasado este tiempo se asume el modelo caído.
+const OLLAMA_TIMEOUT_MS = 120_000;
 
 /**
  * `0.0.0.0` y `::` son direcciones de *escucha*, no de *conexión*: significan
@@ -150,6 +152,7 @@ Estructura JSON exacta requerida:
             num_predict: 3072,
           },
         }),
+        signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
       });
 
       if (!response.ok) {
@@ -179,10 +182,14 @@ Estructura JSON exacta requerida:
         }
       }
     } catch (err) {
-      console.error('Error al generar preguntas con Ollama:', err);
-      throw new ValidationError(
-        `Error al comunicarse con la IA de Ollama (${model}): ${err instanceof Error ? err.message : 'Error desconocido'}`
-      );
+      logger.error('Error al generar preguntas con Ollama', { model, error: err });
+      const reason =
+        err instanceof Error && err.name === 'TimeoutError'
+          ? `sin respuesta tras ${OLLAMA_TIMEOUT_MS / 1000} s`
+          : err instanceof Error
+            ? err.message
+            : 'error desconocido';
+      throw new ExternalServiceError(`Error al comunicarse con la IA de Ollama (${model}): ${reason}`);
     }
 
     const createdQuestions: Question[] = [];

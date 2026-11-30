@@ -53,3 +53,9 @@ export class PayloadTooLargeError extends AppError {
     super(message, 413, 'PAYLOAD_TOO_LARGE');
   }
 }
+
+export class ExternalServiceError extends AppError {
+  constructor(message: string) {
+    super(message, 502, 'EXTERNAL_SERVICE_ERROR');
+  }
+}

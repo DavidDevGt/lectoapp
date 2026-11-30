@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatOllamaUrl } from '../../../src/modules/ai/ai.service';
+import { AiService, formatOllamaUrl } from '../../../src/modules/ai/ai.service';
+import { ExternalServiceError } from '../../../src/shared/errors';
 
 vi.mock('../../../src/config/logger', () => ({
   logger: { warn: vi.fn(), debug: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -49,5 +50,33 @@ describe('formatOllamaUrl', () => {
 
   it('usa el destino por defecto cuando el host no se puede interpretar', () => {
     expect(formatOllamaUrl('http://')).toBe('http://localhost:11434/api/generate');
+  });
+});
+
+describe('AiService.generateQuestionsForReading', () => {
+  const buildService = (): AiService => {
+    const prisma = {
+      reading: { findFirst: vi.fn().mockResolvedValue({ id: 'r1', title: 'T', content: 'C', comprehensionLevel: 'LITERAL' }) },
+      question: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn() },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return new AiService(prisma as any);
+  };
+
+  it('should throw ExternalServiceError (502) when Ollama responds with an error status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, statusText: 'boom' }));
+    const err = await buildService().generateQuestionsForReading('r1').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ExternalServiceError);
+    expect((err as ExternalServiceError).statusCode).toBe(502);
+    vi.unstubAllGlobals();
+  });
+
+  it('should pass an abort signal and report timeout when Ollama does not answer', async () => {
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    const fetchMock = vi.fn().mockRejectedValue(timeout);
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(buildService().generateQuestionsForReading('r1')).rejects.toThrow(/sin respuesta/);
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    vi.unstubAllGlobals();
   });
 });
