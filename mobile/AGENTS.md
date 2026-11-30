@@ -10,5 +10,5 @@ Complementa el `AGENTS.md` raíz.
 - HTTP solo a través de `src/api/http.ts`, que maneja timeout, rotación de refresh token y errores tipados
   (`ApiError` / `AbortedError`). No tragar errores.
 - Estado de sesión en `src/context/AuthContext.tsx` (Context API). Sin librerías de estado global.
-- Colores y estilos desde `src/theme/`. Navegación en `src/navigation/`.
+- Colores y estilos desde `src/theme/`. `tokens.generated.ts` es generado desde `contracts/design-tokens.json` (ver `AGENTS.md` raíz); no editarlo a mano. Navegación en `src/navigation/`.
 - Tests con Jest (`jest-expo`) en carpetas `__tests__/` junto al código. Verificar con `pnpm typecheck && pnpm test`.

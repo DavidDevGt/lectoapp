@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   bannerOffline: {
-    backgroundColor: '#475569',
+    backgroundColor: colors.syncBannerBg,
   },
   text: {
-    color: '#FFFFFF',
+    color: colors.textOnBrand,
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',

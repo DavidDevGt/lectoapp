@@ -20,7 +20,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "size": "node scripts/check-bundle-size.mjs",
-    "tokens:export": "node scripts/export-tokens.mjs"
+    "tokens:build": "node scripts/build-tokens.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

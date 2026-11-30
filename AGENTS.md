@@ -38,6 +38,7 @@ pnpm exec prisma migrate dev --name <descripcion_snake_case>
 pnpm check                                 # lint + test + build + presupuesto de bundle
 pnpm exec vitest run src/components/readings
 pnpm build-storybook --quiet               # CI también lo corre
+pnpm tokens:build                          # regenera tokens de admin, mobile y portfolio desde contracts/design-tokens.json
 
 # mobile/
 pnpm typecheck && pnpm test                # tsc --noEmit + Jest
@@ -56,6 +57,7 @@ Una tarea no está terminada sin `pnpm check` en verde en cada paquete tocado.
   Librerías prohibidas: moment, lodash, axios (backend), jQuery (lista completa en `TECHSTACK.md`).
 - TypeScript estricto: sin `any` en código de producción (se tolera en mocks de test), tipos de
   retorno explícitos en funciones públicas, `interface` para contratos y `type` para uniones.
+- Tokens de diseño: la fuente es `contracts/design-tokens.json`. Nunca editar a mano los archivos `tokens.generated.ts` / `tokens.css`; cambiar la fuente y correr `pnpm tokens:build` en `admin/`. Sin colores literales fuera de la capa de tokens (lo hacen cumplir los tests).
 - Secretos solo en `.env` (nunca versionado; plantillas en `.env.example`).
 - Todo endpoint responde `{ success, data, error, meta? }` con `meta = { page, limit, total, totalPages }`.
   Nunca stack traces en respuestas HTTP.

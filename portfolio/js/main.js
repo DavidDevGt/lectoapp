@@ -130,7 +130,7 @@ const navObserver = new IntersectionObserver((entries) => {
         link.style.background = '';
         if (link.getAttribute('href') === '#' + entry.target.id) {
           link.style.color = 'var(--indigo-light)';
-          link.style.background = 'rgba(99,102,241,0.08)';
+          link.style.background = 'var(--indigo-a08)';
         }
       });
     }
@@ -138,5 +138,6 @@ const navObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.4 });
 sections.forEach(s => navObserver.observe(s));
 
-console.log('%cLectoApp Portfolio', 'font-size:20px; font-weight:bold; color:#6366F1;');
-console.log('%c349 tests | TDD estricto | TypeScript strict | Node.js + React + React Native', 'color:#94A3B8;');
+const tokenColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+console.log('%cLectoApp Portfolio', `font-size:20px; font-weight:bold; color:${tokenColor('--indigo')};`);
+console.log('%c349 tests | TDD estricto | TypeScript strict | Node.js + React + React Native', `color:${tokenColor('--text-muted')};`);

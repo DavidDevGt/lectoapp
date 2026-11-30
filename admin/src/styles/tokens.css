@@ -1,12 +1,10 @@
 /**
- * Espejo en CSS de src/styles/tokens.ts.
- *
- * NO editar a mano sin actualizar tokens.ts: `tokens.test.ts` compara los dos
- * archivos token por token y falla si divergen. tokens.ts es la fuente.
+ * Tokens de diseño del panel de administración.
+ * GENERADO por admin/scripts/build-tokens.mjs desde contracts/design-tokens.json. No editar a mano: cambia la fuente y corre `pnpm tokens:build` en admin/.
  */
 
 :root {
-  /* Neutros */
+  /* Neutros (fríos, con sesgo hacia el azul de marca) */
   --color-neutral-50: #F8FAFC;
   --color-neutral-100: #F1F5F9;
   --color-neutral-200: #E2E8F0;
@@ -42,7 +40,7 @@
   --color-sidebar-active: #1E293B;
   --color-focus-ring: #0072CE;
 
-  /* Nivel de comprensión */
+  /* Nivel de comprensión (rampa ordenada) */
   --color-literal-bg: #E0F2FE;
   --color-literal-fg: #075985;
   --color-literal-solid: #0284C7;
@@ -72,7 +70,7 @@
   --color-status-archived-bg: #E7E5E4;
   --color-status-archived-fg: #57534E;
 
-  /* Nivel de progresión del estudiante */
+  /* Nivel de progresión del estudiante (solo gráficas) */
   --color-level-beginner: #64748B;
   --color-level-intermediate: #0F766E;
   --color-level-advanced: #1D4ED8;

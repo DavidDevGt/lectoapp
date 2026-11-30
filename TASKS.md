@@ -138,6 +138,20 @@
 
 ---
 
+## 🎨 Identidad de marca y Design System (en curso)
+
+Plan por fases: orden → investigación de Guatemala → estrategia e identidad → sistema → entregables. Todo en `main`, sin push.
+
+- [x] **Fase 1 — Una sola fuente de tokens, cero cambios visuales.** `contracts/design-tokens.json` (DTCG, se edita a mano) es la fuente; `pnpm tokens:build` (en `admin/`) genera `admin/src/styles/tokens.{css,generated.ts}`, `mobile/src/theme/tokens.generated.ts` y `portfolio/styles/tokens.css`. Los tests `tokens-pipeline` (admin) fallan si algún generado se desincroniza; `no-raw-colors` ahora cubre admin, mobile y portfolio. Se conservan los valores previos de cada superficie, incluidos los dos azules de marca (admin `#0072CE`, mobile `#2563EB`): unificarlos es un cambio visual y queda para la Fase 4.
+- [ ] Fase 2 — Investigación integral de Guatemala (`docs/brand/investigacion.md`)
+- [ ] Fase 3 — Estrategia y tres direcciones creativas (el cliente elige una)
+- [ ] Fase 4 — Design System de la dirección elegida (color, tipografía, logotipo, movimiento, componentes, Storybook)
+- [ ] Fase 5 — Entregables en `docs/brand/` y Brand Book
+
+Pendiente a propósito, para la Fase 4 (cambiaría el aspecto): escala tipográfica y de movimiento como tokens (hoy hay 17 tamaños de fuente distintos en admin y otros 17 en mobile), `6px/10px/14px` sueltos en el espaciado del admin, y las fuentes del portfolio, que se cargan desde el CDN de Google Fonts.
+
+---
+
 ## 🚫 Bloqueados
 
 | Item | Razón | Acción requerida |

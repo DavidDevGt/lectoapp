@@ -15,7 +15,7 @@ import { describe, it, expect } from 'vitest';
  */
 
 const SRC = resolve(process.cwd(), 'src');
-const TOKEN_LAYER = ['src/styles/tokens.ts', 'src/styles/tokens.css'];
+const TOKEN_LAYER = ['src/styles/tokens.ts', 'src/styles/tokens.generated.ts', 'src/styles/tokens.css'];
 const HEX = /#[0-9a-f]{3,8}\b/gi;
 const RGB = /\brgba?\s*\(/gi;
 

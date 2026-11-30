@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  gradeOptionActive: { backgroundColor: colors.brandPrimary + '1A' },
+  gradeOptionActive: { backgroundColor: colors.brandTint },
   gradeOptionText: {
     fontSize: 15,
     color: colors.textPrimary,
