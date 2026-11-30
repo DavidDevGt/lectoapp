@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80" role="img" aria-labelledby="t d">
+  <title id="t">LectoApp, dirección 3 RUTA</title>
+  <desc id="d">Tres líneas de ruta (azul continua, violeta discontinua, turquesa punteada) que convergen en una estación dentro de un panel amarillo señal con borde de tinta, junto al nombre LectoApp.</desc>
+  <!-- Panel señal: amarillo con borde de tinta (no depende del amarillo para su contorno) -->
+  <rect x="5" y="5" width="70" height="70" rx="4" fill="#FFC400" stroke="#10131A" stroke-width="4"/>
+  <g fill="none" stroke-width="4" stroke-linejoin="miter">
+    <!-- Literal: continua, azul -->
+    <path d="M13 22 H29 L45 38 H49" stroke="#0B58C9"/>
+    <!-- Inferencial: discontinua, violeta -->
+    <path d="M13 40 H49" stroke="#7A2FC0" stroke-dasharray="7 4"/>
+    <!-- Crítico: punteada, turquesa -->
+    <path d="M13 58 H29 L45 42 H49" stroke="#00778B" stroke-dasharray="0.1 6" stroke-linecap="round"/>
+    <!-- Tramo común hacia la estación -->
+    <path d="M49 40 H56" stroke="#10131A"/>
+  </g>
+  <!-- Estación -->
+  <circle cx="60" cy="40" r="6" fill="#FFFFFF" stroke="#10131A" stroke-width="3"/>
+  <!-- Nombre (texto genérico: sin fuentes externas; en producción, Barlow ExtraBold) -->
+  <text x="88" y="50" font-family="Barlow, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#10131A" letter-spacing="-0.5">Lecto<tspan fill="#10131A" font-weight="600">App</tspan></text>
+  <!-- Línea de ruta bajo el nombre con un giro de 45° y una parada -->
+  <path d="M89 60 H196 L204 52 H228" fill="none" stroke="#10131A" stroke-width="3"/>
+  <circle cx="228" cy="52" r="4" fill="#FFC400" stroke="#10131A" stroke-width="2.5"/>
+</svg>
