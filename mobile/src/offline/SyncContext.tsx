@@ -42,6 +42,7 @@ export interface SyncContextValue {
 
 const SyncContext = createContext<SyncContextValue | null>(null);
 
+const RETRY_PENDING_EVERY_MS = 30_000;
 const WAIT_FOR_RUNNING_SYNC_MS = 400;
 const MAX_WAITS_FOR_RUNNING_SYNC = 10;
 
@@ -170,6 +171,14 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       if (online) void syncNow();
     });
   }, [syncNow]);
+
+  // Con intentos pendientes y conexión, reintenta cada tanto: un envío puede fallar justo
+  // al reconectar (la red aún no está lista) y no habría otro evento que lo reintente.
+  useEffect(() => {
+    if (pendingCount === 0 || !isOnline) return;
+    const timer = setInterval(() => void syncNow(), RETRY_PENDING_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [pendingCount, isOnline, syncNow]);
 
   // ...y al volver a abrir la app desde segundo plano.
   useEffect(() => {

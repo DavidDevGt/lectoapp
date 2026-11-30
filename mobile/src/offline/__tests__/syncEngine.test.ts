@@ -189,6 +189,27 @@ describe('syncEngine', () => {
     expect(report.pushed).toBe(1);
   });
 
+  it('should run only ONE sync when two start in the same tick (login + network event)', async () => {
+    const store = createMemoryStore();
+    const api = buildApi();
+    const engine = createSyncEngine({ store, api, network: online });
+
+    // Sin awaits entre medias: así se disparan al iniciar sesión y al suscribirse a la red.
+    const [a, b] = await Promise.all([engine.sync('u1'), engine.sync('u1')]);
+
+    expect([a.skipped, b.skipped].filter(Boolean)).toHaveLength(1);
+    expect(api.getSyncContent).toHaveBeenCalledTimes(1);
+    expect(engine.isSyncing).toBe(false);
+  });
+
+  it('should release the lock when the network check says offline', async () => {
+    const engine = createSyncEngine({ store: createMemoryStore(), api: buildApi(), network: offline });
+
+    await engine.sync('u1');
+
+    expect(engine.isSyncing).toBe(false);
+  });
+
   it('should skip a second sync that starts while one is running', async () => {
     const store = createMemoryStore();
     let release: () => void = () => undefined;

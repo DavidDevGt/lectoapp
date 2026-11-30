@@ -126,12 +126,15 @@ export function createSyncEngine(deps: {
     },
 
     async sync(userId: string): Promise<SyncReport> {
+      // El flag se toma ANTES de cualquier await: si se tomara después de consultar la
+      // red, dos llamadas simultáneas (login + evento de red) pasarían el guard.
       if (syncing) return { ...EMPTY_REPORT, skipped: true };
-      if (!(await network.isOnline())) return { ...EMPTY_REPORT, offline: true };
-
       syncing = true;
+
       const report: SyncReport = { ...EMPTY_REPORT };
       try {
+        if (!(await network.isOnline())) return { ...EMPTY_REPORT, offline: true };
+
         await pushAttempts(userId, report);
         try {
           await pullChanges(userId, report);
