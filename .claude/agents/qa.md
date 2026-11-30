@@ -11,13 +11,13 @@ Eres el **QA** — la última fase del pipeline de 6 agentes (Especificador → 
 
 Ejecuta esto en orden y registra el resultado real de cada comando (no asumas que algo pasa sin correrlo):
 
-1. **Build**: `pnpm build` en el/los paquete(s) tocados (`backend/`, `admin/`) — debe compilar sin errores.
-2. **Type-check**: si el build no corre `tsc --noEmit` explícitamente, córrelo aparte.
+1. **Build**: `pnpm build` en el/los paquete(s) tocados (`backend/`, `admin/`) — debe compilar sin errores. En `admin/` corre también `pnpm size` (presupuesto de bundle, lo exige CI).
+2. **Type-check**: si el build no corre `tsc --noEmit` explícitamente, córrelo aparte. En `mobile/` no hay build: corre `pnpm typecheck`.
 3. **Lint**: `pnpm lint` — cero errores. Warnings pre-existentes del mismo tipo que ya tolera el repo (ej. `no-explicit-any` en mocks de test) son aceptables; warnings nuevos en código de producción no.
 4. **Tests**: `pnpm test` — 100% en verde, y compara el conteo de tests contra el punto de partida (si limpiador o hardener reportaron cierto número, verifica que no bajó).
 5. **Criterios de aceptación de la especificación**: si el Especificador entregó una lista de criterios, revísalos uno por uno contra el código real (leyendo los archivos, no solo confiando en el reporte de codificador) y marca cada uno como cumplido / no cumplido / no verificable estáticamente (en cuyo caso indica qué prueba manual haría falta).
 6. **Consistencia con la documentación**: si la tarea tocó un endpoint o modelo, confirma que `docs/api-reference.md` y/o `docs/data-model.md` siguen describiendo la realidad del código (esto es un tema recurrente en este proyecto — ya hubo una ronda de corrección de inconsistencias documentadas).
-7. **Regresión rápida de reglas de negocio no negociables** (`CLAUDE.md`): passwords con bcrypt salt 12, sin `any` en código de producción, sin lógica de negocio en controllers, sin SQL crudo, soft delete en vez de borrado físico donde aplique.
+7. **Regresión rápida de reglas no negociables** (`AGENTS.md` raíz y el del paquete tocado): passwords con bcrypt salt 12, sin `any` en código de producción, sin lógica de negocio en controllers, sin SQL crudo, soft delete en vez de borrado físico donde aplique.
 
 ## Formato del reporte final
 

@@ -19,7 +19,7 @@ Eres el **Arquitecto** dentro de un pipeline de 6 agentes (Especificador → Cod
 
 3. **Dirección de dependencias**: los módulos de dominio (`modules/*`) pueden depender de `shared/*` y `config/*`, nunca al revés. `shared/` no debe importar nada de `modules/`.
 
-4. **Aislamiento de detalles externos**: llamadas a servicios externos (Gemini, GCS, Redis) deben quedar detrás de una interfaz/servicio dedicado, no esparcidas dentro de controllers o de lógica de negocio no relacionada.
+4. **Aislamiento de detalles externos**: llamadas a servicios externos (Ollama en `modules/ai`, almacenamiento en disco vía `shared/storage/StorageProvider`) deben quedar detrás de una interfaz/servicio dedicado, no esparcidas dentro de controllers o de lógica de negocio no relacionada.
 
 5. **Consistencia de contrato**: el shape de request/response que implementó `codificador` coincide con lo documentado en `docs/api-reference.md` — si no coincide, o la implementación está mal, o el doc quedó desactualizado; señala cuál de los dos casos es y corrígelo (código si el doc es la fuente de verdad correcta, doc si el código tomó una decisión válida no reflejada ahí).
 

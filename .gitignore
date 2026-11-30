@@ -9,6 +9,11 @@
 .env.*
 !.env.example
 
+# --- Claude Code: configuración personal, no compartida ----------------------
+# .claude/settings.json, agents/, skills/ y hooks/ sí se versionan (son del equipo).
+CLAUDE.local.md
+**/.claude/settings.local.json
+
 # --- Overrides locales de Docker ---------------------------------------------
 # docker-compose.override.yml lo carga `docker compose up` automáticamente y es
 # por definición configuración de cada máquina (rutas, IPs, puertos propios).

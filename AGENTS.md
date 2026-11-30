@@ -1,153 +1,83 @@
 # AGENTS.md — LectoApp
 
-> Estándar universal de instrucciones para agentes de IA (Antigravity, Claude Code, Cursor, Copilot, Windsurf, Codex).
-> Este archivo es leído automáticamente por la mayoría de agentes al inicio de cada sesión.
+Fuente única de instrucciones para agentes de IA (Claude Code, Antigravity, Cursor, Copilot, Codex).
+Claude Code la carga vía `@AGENTS.md` desde `CLAUDE.md`. Las reglas específicas de cada paquete
+viven en `backend/AGENTS.md`, `admin/AGENTS.md` y `mobile/AGENTS.md` y se cargan al trabajar ahí.
 
----
+## Proyecto
 
-## Descripción del Proyecto
+LectoApp es una plataforma educativa gamificada de comprensión lectora para estudiantes en Guatemala.
+El cliente (Giovanni, sector educativo) necesita **autonomía editorial total** sobre lecturas y
+preguntas: es la razón de existir del proyecto.
 
-**LectoApp** — Plataforma educativa gamificada de comprensión lectora para Guatemala.
+| Paquete | Stack | Estado |
+|---|---|---|
+| `backend/` | Node 22, Express 4, Prisma 5, PostgreSQL 16, Zod 3, JWT | ✅ |
+| `admin/` | React 18, Vite 5, TanStack Query 5, Zustand 4 (solo auth), CSS Modules | ✅ |
+| `mobile/` | React Native + Expo SDK 54, Context API, `fetch`, Jest | ✅ MVP |
+| IA (`backend/src/modules/ai`) | Ollama local (100 % self-hosted, sin APIs externas) | 🚧 en curso |
+| Redis | — | 🔲 Fase 2, sin instalar a propósito (ADR-009) |
 
-Tres componentes:
-- **API REST** (`/backend`) — Node.js 20, Express, Prisma, PostgreSQL
-- **Panel Admin** (`/admin`) — React 18, Vite, Zustand
-- **App Móvil** (`/mobile`) — React Native Expo (Android prioritario)
+Cada paquete tiene su propio `package.json` y lockfile; no hay workspace raíz.
+Package manager: **pnpm** (nunca npm/yarn/npx; usar `pnpm exec`).
 
-El requerimiento crítico del cliente: **autonomía total para gestionar contenido** (lecturas y preguntas) sin depender de terceros.
+## Comandos
 
----
-
-## Documentación de referencia
-
-Antes de escribir código, consulta estos archivos:
-- `CLAUDE.md` — Contexto completo del proyecto, stack, patrones, reglas
-- `PRD.md` — Requerimientos del producto (qué construir y por qué)
-- `ARCHITECTURE.md` — Diseño del sistema y decisiones arquitectónicas
-- `TECHSTACK.md` — Tecnologías y versiones exactas
-- `CONVENTIONS.md` — Convenciones de código y naming
-- `TASKS.md` — Estado actual (qué está hecho, qué falta)
-- `docs/data-model.md` — Modelo de datos y relaciones
-- `docs/api-reference.md` — Endpoints de la API
-
----
-
-## Reglas de Comportamiento
-
-1. **Lee antes de escribir** — Antes de modificar un archivo, léelo completo para entender el contexto
-2. **No asumas** — Si un requerimiento es ambiguo, pregunta antes de implementar
-3. **No toques lo que no se te pide** — Modifica solo los archivos necesarios para la tarea actual
-4. **Ejecuta tests** — Después de cada cambio significativo, corre `pnpm test`
-5. **Valida el build** — Antes de considerar una tarea terminada, verifica que compile
-6. **No instales dependencias** sin consultar — Propón la dependencia y espera aprobación
-7. **No modifiques archivos de configuración raíz** sin consultar (tsconfig, package.json, prisma schema)
-8. **Responde en español** — El equipo trabaja en español
-
----
-
-## Pipeline de Desarrollo (6 agentes)
-
-Para features no triviales (nuevo endpoint, nueva pantalla, cambio de lógica de negocio), el trabajo se organiza en 6 fases, cada una con un rol y límites claros. En Claude Code están definidas como subagentes en `.claude/agents/`:
-
-| # | Agente | Responsabilidad | Puede editar código |
-|---|--------|------------------|:---:|
-| 1 | `especificador` | Requisitos, contrato de API/interfaz, casos borde, criterios de aceptación | ❌ |
-| 2 | `codificador` | Implementa con **TDD estricto** (test que falla → código mínimo → repetir) | ✅ |
-| 3 | `limpiador` | Refactor y limpieza priorizando por CRAP score (complejidad alta + cobertura baja) — sin cambiar comportamiento | ✅ |
-| 4 | `arquitecto` | Verifica capas (Route→Middleware→Validator→Controller→Service→Prisma), límites de módulo, dirección de dependencias | ✅ |
-| 5 | `hardener` | Mutation testing — confirma que los tests detectan fallos reales, no solo dan cobertura | ✅ |
-| 6 | `qa` | Gate final independiente: build, lint, tests, checklist de criterios de aceptación | ❌ (solo reporta) |
-
-**Cuándo usarlo:** features nuevas o cambios de lógica de negocio con alcance claro. **Cuándo NO usarlo:** fixes de una línea, cambios cosméticos, tareas puramente exploratorias — el overhead de 6 fases no se justifica.
-
-Cada agente arranca sin memoria de los anteriores — el orquestador (la sesión principal) pasa explícitamente el output de una fase como input de la siguiente.
-
----
-
-## Comandos de Desarrollo
+Correr siempre dentro de la carpeta del paquete.
 
 ```bash
-# Backend
-cd backend && pnpm dev                    # Dev server
-cd backend && pnpm test                   # Tests
-cd backend && pnpm lint                   # Linter
-cd backend && pnpm exec prisma migrate dev  # Migraciones
-cd backend && pnpm exec prisma studio     # UI de BD
+# backend/
+pnpm check                                 # lint + test + build (equivale a CI)
+pnpm test                                  # Vitest, suite completa
+pnpm exec vitest run tests/modules/auth    # un archivo o carpeta
+pnpm test:coverage                         # con umbrales de cobertura (CI)
+pnpm exec prisma generate                  # obligatorio antes de tsc/vitest en un clone limpio
+pnpm exec prisma migrate dev --name <descripcion_snake_case>
 
-# Admin
-cd admin && pnpm dev               # Vite dev server (5173)
-cd admin && pnpm build             # Build producción
-cd admin && pnpm test              # Tests (Vitest + Testing Library)
+# admin/
+pnpm check                                 # lint + test + build + presupuesto de bundle
+pnpm exec vitest run src/components/readings
+pnpm build-storybook --quiet               # CI también lo corre
 
-# Mobile
-cd mobile && pnpm start            # Metro bundler (Expo Go / QR)
-cd mobile && pnpm web              # Previsualizar en navegador web
-cd mobile && pnpm android          # Ejecutar en emulador Android
+# mobile/
+pnpm typecheck && pnpm test                # tsc --noEmit + Jest
+pnpm start                                 # Metro / Expo Go
 ```
 
----
+CI (`.github/workflows/ci.yml`) corre lint, `test:coverage` y build en `backend/` y `admin/`.
+Una tarea no está terminada sin `pnpm check` en verde en cada paquete tocado.
 
-## Patrones Obligatorios
+## Reglas transversales
 
-### Backend (Node.js/Express)
-```
-Request → Route → Auth Middleware → Validator (Zod) → Controller → Service → Prisma → Response
-```
-- Controllers: solo parsean request y retornan response
-- Services: toda la lógica de negocio
-- Validators: schemas de Zod
-- Errores: clases personalizadas en `shared/errors/`
+- Idioma: responder en español; comentarios de código y mensajes de error de la API en español.
+  Logs: seguir el idioma del archivo que se toca.
+- Leer el archivo completo antes de modificarlo; tocar solo lo que pide la tarea.
+- No instalar dependencias ni cambiar `tsconfig`, `package.json` o `schema.prisma` sin consultarlo.
+  Librerías prohibidas: moment, lodash, axios (backend), jQuery (lista completa en `TECHSTACK.md`).
+- TypeScript estricto: sin `any` en código de producción (se tolera en mocks de test), tipos de
+  retorno explícitos en funciones públicas, `interface` para contratos y `type` para uniones.
+- Secretos solo en `.env` (nunca versionado; plantillas en `.env.example`).
+- Todo endpoint responde `{ success, data, error, meta? }` con `meta = { page, limit, total, totalPages }`.
+  Nunca stack traces en respuestas HTTP.
+- Código nuevo con tests. Al cerrar una tarea, actualizar `TASKS.md` y, si cambió un contrato o
+  modelo, `docs/api-reference.md` / `docs/data-model.md` y `contracts/api.contract.json`.
 
-### Formato de respuesta API
-```json
-{
-  "success": true,
-  "data": {},
-  "error": null,
-  "meta": { "page": 1, "limit": 20, "total": 100, "totalPages": 5 }
-}
-```
+## Dominio
 
-### Frontend (React)
-- Componentes funcionales con hooks
-- Estado global con Zustand (stores en `/stores`)
-- Data fetching con TanStack Query (queries en `/hooks`)
-- Routing con React Router v6
+- Niveles de comprensión de cada pregunta: **Literal** (lo que dice el texto), **Inferencial**
+  (lo implícito) y **Crítico** (evaluar y opinar).
+- Progresión del estudiante: Principiante → Intermedio → Avanzado → Experto → Supremo.
+- Regla central: un cuestionario se aprueba con **≥ 70 %**, y entonces la lectura cuenta como
+  completada. El estudiante debe completar todas las lecturas de su nivel para avanzar al siguiente.
 
-### Mobile (Flutter)
-- Clean Architecture: data → domain → presentation
-- Estado con Riverpod
-- HTTP con Dio
-- Navegación con GoRouter
+## Documentación (leer según la tarea, no todo)
 
----
+`PRD.md` (qué y por qué) · `ARCHITECTURE.md` (ADRs y riesgos) · `CONVENTIONS.md` (naming y patrones)
+· `TECHSTACK.md` (versiones y librerías prohibidas) · `TASKS.md` (estado actual) ·
+`SEC_IMPLEMENTATION.md` (seguridad) · `docs/api-reference.md` · `docs/data-model.md`.
 
-## Lo que NO Debes Hacer
+## Decisiones pendientes (preguntar, no asumir)
 
-- ❌ Usar `any` en TypeScript
-- ❌ Escribir SQL crudo (usar Prisma)
-- ❌ Poner lógica de negocio en controllers
-- ❌ Hardcodear valores de configuración
-- ❌ Usar `console.log` en producción (usar el logger)
-- ❌ Crear endpoints sin validación de input
-- ❌ Retornar errores con stack traces al cliente
-- ❌ Borrar registros físicamente (usar soft delete con `deletedAt`)
-- ❌ Commitear archivos `.env`
-- ❌ Usar librerías prohibidas: moment.js, lodash, axios (backend), jQuery
-
----
-
-## Contexto del Dominio
-
-### Niveles de comprensión lectora
-| Nivel | Qué mide |
-|-------|----------|
-| **Literal** | Comprensión directa del texto |
-| **Inferencial** | Deducción de información implícita |
-| **Crítico** | Evaluación y juicio sobre el texto |
-
-### Progresión del estudiante
-`Principiante → Intermedio → Avanzado → Experto → Supremo`
-
-### Regla de negocio central
-Aprobar cuestionario con ≥70% → lectura completada → completar todas las lecturas del nivel → avanzar al siguiente nivel.
+- ¿Registro de estudiantes libre o por institución?
+- ¿Hosting en Railway, Render o VPS propio?
+- Umbral de aprobación: ¿70 % fijo o configurable por el admin?

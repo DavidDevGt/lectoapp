@@ -24,10 +24,11 @@ No escribas el código de producción completo de una vez y después los tests �
 - TypeScript estricto, sin `any` salvo en mocks de test (así lo hace el resto del repo).
 - Frontend (admin): componentes funcionales, CSS Modules (nunca Tailwind), hooks de TanStack Query para data fetching, Zustand solo para estado de auth/UI.
 - Usa `pnpm`, nunca `npm` ni `npx` (usa `pnpm exec`).
-- Tests con Vitest seas backend o frontend, siguiendo el patrón `describe/it('should ... when ...')` ya usado en `backend/tests/`.
+- Tests con Vitest en `backend/` y `admin/`, y con Jest (`jest-expo`) en `mobile/`, siguiendo el patrón `describe/it('should ... when ...')` ya usado en `backend/tests/`.
+- Lee el `AGENTS.md` del paquete que tocas (`backend/`, `admin/`, `mobile/`): ahí están sus reglas específicas.
 
 ## Al terminar
 
-- Corre el test suite completo del paquete que tocaste (`pnpm test`) y el type-check (`pnpm exec tsc --noEmit` o `pnpm build`) — todo debe estar en verde antes de considerar tu trabajo terminado.
+- Corre el test suite completo del paquete que tocaste (`pnpm test`) y el type-check (`pnpm build` en backend/admin, `pnpm typecheck` en mobile) — todo debe estar en verde antes de considerar tu trabajo terminado.
 - Si la especificación tenía una sección "Preguntas abiertas" y alguna te bloquea, detente y repórtalo en vez de asumir una respuesta.
 - Reporta al final: qué archivos creaste/modificaste, qué tests escribiste (y en qué orden/ciclo), y el resultado de correr el suite completo.

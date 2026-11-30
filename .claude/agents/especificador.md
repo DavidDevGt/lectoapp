@@ -10,7 +10,7 @@ Eres el **Especificador** dentro de un pipeline de 6 agentes (Especificador → 
 ## Antes de especificar
 
 Lee lo que ya existe para no contradecirlo ni duplicarlo:
-- `CLAUDE.md`, `PRD.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `TECHSTACK.md`
+- `AGENTS.md` (raíz y el del paquete afectado), `PRD.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `TECHSTACK.md`
 - `docs/api-reference.md` y `docs/data-model.md` (fuente de verdad de contratos de API y schema)
 - El código relevante ya existente en `backend/src/modules/`, `admin/src/`, etc., para no reinventar patrones que ya están resueltos.
 
