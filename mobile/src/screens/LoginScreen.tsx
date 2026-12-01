@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,7 +16,6 @@ import {
   borderRadius,
   colors,
   layout,
-  shadows,
   spacing,
   touchTarget,
   typography,
@@ -26,7 +24,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { ApiError, toUserMessage } from '../api/errors';
 import { Button } from '../components/ui/Button';
-import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
 import { UiIcon } from '../components/icons/UiIcon';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -43,8 +40,6 @@ export function LoginScreen({ navigation }: Props) {
   const { login, isLoggingIn } = useAuth();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInput>(null);
-  // Aún no hay sesión, así que no se conoce el grado: Margo aparece por defecto.
-  const showMargo = shouldShowMargo(undefined);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -98,164 +93,109 @@ export function LoginScreen({ navigation }: Props) {
           keyboardDismissMode="on-drag"
         >
           <View style={styles.column}>
-            <View style={styles.heroSection}>
-              <View style={styles.logoBadgeContainer}>
-                <Image
-                  source={require('../../assets/icon.png')}
-                  style={styles.logoImage}
-                  resizeMode="cover"
-                  accessibilityIgnoresInvertColors
-                  accessible={false}
+            <Text style={styles.wordmark} accessibilityRole="header">
+              LectoApp
+            </Text>
+
+            {Boolean(errorMessage) && (
+              <View style={styles.errorBanner} accessibilityRole="alert" accessible>
+                <UiIcon name="warning" size={20} color={colors.pendingFg} />
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              </View>
+            )}
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel} nativeID="labelEmail">
+                Correo escolar o de estudiante
+              </Text>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedInput === 'email' && styles.inputWrapperFocused,
+                ]}
+              >
+                <TextInput
+                  style={styles.textInput}
+                  accessibilityLabelledBy="labelEmail"
+                  accessibilityLabel="Correo escolar o de estudiante"
+                  value={email}
+                  onChangeText={(val) => {
+                    setEmail(val);
+                    setErrorMessage('');
+                  }}
+                  onFocus={() => setFocusedInput('email')}
+                  onBlur={() => setFocusedInput(null)}
+                  placeholder="ejemplo@estudiante.edu.gt"
+                  placeholderTextColor={colors.textSubtle}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  textContentType="username"
+                  autoComplete="email"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => passwordRef.current?.focus()}
                 />
               </View>
-              <Text style={styles.heroTitle} accessibilityRole="header">
-                LectoApp
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel} nativeID="labelPassword">
+                Contraseña
               </Text>
-              <Text style={styles.heroSubtitle}>Lee con lápiz.</Text>
+              <View
+                style={[
+                  styles.inputWrapper,
+                  focusedInput === 'password' && styles.inputWrapperFocused,
+                ]}
+              >
+                <TextInput
+                  ref={passwordRef}
+                  style={styles.textInput}
+                  accessibilityLabelledBy="labelPassword"
+                  accessibilityLabel="Contraseña"
+                  value={password}
+                  onChangeText={(val) => {
+                    setPassword(val);
+                    setErrorMessage('');
+                  }}
+                  onFocus={() => setFocusedInput('password')}
+                  onBlur={() => setFocusedInput(null)}
+                  placeholder="Tu contraseña"
+                  placeholderTextColor={colors.textSubtle}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  textContentType="password"
+                  autoComplete="current-password"
+                  returnKeyType="go"
+                  onSubmitEditing={() => void handleLogin()}
+                />
+                <Pressable
+                  hitSlop={12}
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  style={styles.eyeToggle}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: showPassword }}
+                  accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  <UiIcon
+                    name={showPassword ? 'eyeOff' : 'eye'}
+                    size={22}
+                    color={colors.textSecondary}
+                  />
+                </Pressable>
+              </View>
             </View>
 
-            <View style={styles.cardContainer}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle} accessibilityRole="header">
-                  Hola. Vamos a leer.
-                </Text>
-                <Text style={styles.cardSubtitle}>
-                  Ingresa con tu cuenta de estudiante para retomar donde quedaste.
-                </Text>
-                {showMargo && (
-                  <View style={styles.margoRow}>
-                    <Margo pose="curioso" size={36} />
-                    <View style={styles.margoNote}>
-                      <MarginNote>Yo te dejo notas en el margen.</MarginNote>
-                    </View>
-                  </View>
-                )}
-              </View>
-
-              {Boolean(errorMessage) && (
-                <View style={styles.errorBanner} accessibilityRole="alert" accessible>
-                  <UiIcon name="warning" size={20} color={colors.pendingFg} />
-                  <Text style={styles.errorText}>{errorMessage}</Text>
-                </View>
-              )}
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel} nativeID="labelEmail">
-                  Correo escolar o de estudiante
-                </Text>
-                <View
-                  style={[
-                    styles.inputWrapper,
-                    focusedInput === 'email' && styles.inputWrapperFocused,
-                  ]}
-                >
-                  <TextInput
-                    style={styles.textInput}
-                    accessibilityLabelledBy="labelEmail"
-                    accessibilityLabel="Correo escolar o de estudiante"
-                    value={email}
-                    onChangeText={(val) => {
-                      setEmail(val);
-                      setErrorMessage('');
-                    }}
-                    onFocus={() => setFocusedInput('email')}
-                    onBlur={() => setFocusedInput(null)}
-                    placeholder="ejemplo@estudiante.edu.gt"
-                    placeholderTextColor={colors.textSubtle}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    textContentType="username"
-                    autoComplete="email"
-                    returnKeyType="next"
-                    submitBehavior="submit"
-                    onSubmitEditing={() => passwordRef.current?.focus()}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel} nativeID="labelPassword">
-                  Contraseña
-                </Text>
-                <View
-                  style={[
-                    styles.inputWrapper,
-                    focusedInput === 'password' && styles.inputWrapperFocused,
-                  ]}
-                >
-                  <TextInput
-                    ref={passwordRef}
-                    style={styles.textInput}
-                    accessibilityLabelledBy="labelPassword"
-                    accessibilityLabel="Contraseña"
-                    value={password}
-                    onChangeText={(val) => {
-                      setPassword(val);
-                      setErrorMessage('');
-                    }}
-                    onFocus={() => setFocusedInput('password')}
-                    onBlur={() => setFocusedInput(null)}
-                    placeholder="Tu contraseña"
-                    placeholderTextColor={colors.textSubtle}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    textContentType="password"
-                    autoComplete="current-password"
-                    returnKeyType="go"
-                    onSubmitEditing={() => void handleLogin()}
-                  />
-                  <Pressable
-                    hitSlop={12}
-                    onPress={() => setShowPassword((prev) => !prev)}
-                    style={styles.eyeToggle}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: showPassword }}
-                    accessibilityLabel={
-                      showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
-                    }
-                  >
-                    <UiIcon
-                      name={showPassword ? 'eyeOff' : 'eye'}
-                      size={22}
-                      color={colors.textSecondary}
-                    />
-                  </Pressable>
-                </View>
-              </View>
-
-              <Button
-                label="Entrar a LectoApp"
-                loadingLabel="Ingresando…"
-                loading={isLoggingIn}
-                onPress={() => void handleLogin()}
-                accessibilityLabel="Iniciar sesión en LectoApp"
-                style={styles.submitButton}
-              />
-
-              {__DEV__ && (
-                <View style={styles.demoSection}>
-                  <Text style={styles.demoTitle}>Acceso rápido (solo desarrollo)</Text>
-                  <View style={styles.demoRow}>
-                    {DEMO_ACCOUNTS.map((account) => (
-                      <Button
-                        key={account.email}
-                        label={account.label}
-                        variant="secondary"
-                        onPress={() => fillDemo(account.email)}
-                        accessibilityLabel={`Cargar credenciales de ${account.label}`}
-                        style={styles.demoChip}
-                      />
-                    ))}
-                  </View>
-                </View>
-              )}
-            </View>
-
-            <Text style={styles.footerText}>
-              Lee sin internet, responde sin prisa y vuelve a intentarlo cuando quieras.
-            </Text>
+            <Button
+              label="Entrar a LectoApp"
+              loadingLabel="Ingresando…"
+              loading={isLoggingIn}
+              onPress={() => void handleLogin()}
+              accessibilityLabel="Iniciar sesión en LectoApp"
+              style={styles.submitButton}
+            />
 
             <View style={styles.registerLinkRow}>
               <Text style={styles.registerLinkText}>¿No tienes cuenta?</Text>
@@ -268,6 +208,21 @@ export function LoginScreen({ navigation }: Props) {
                 <Text style={styles.registerLinkAction}> Crear una</Text>
               </Pressable>
             </View>
+
+            {__DEV__ && (
+              <View style={styles.demoRow}>
+                {DEMO_ACCOUNTS.map((account) => (
+                  <Button
+                    key={account.email}
+                    label={account.label}
+                    variant="secondary"
+                    onPress={() => fillDemo(account.email)}
+                    accessibilityLabel={`Cargar credenciales de ${account.label}`}
+                    style={styles.demoChip}
+                  />
+                ))}
+              </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -285,76 +240,18 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: 'center',
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
     alignItems: 'center',
   },
   column: {
     width: '100%',
     maxWidth: layout.maxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    marginBottom: spacing.xxl,
-    marginTop: spacing.md,
-  },
-  logoBadgeContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 22,
-    backgroundColor: colors.bgSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    ...shadows.md,
-    overflow: 'hidden',
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 20,
-  },
-  heroTitle: {
+  wordmark: {
     ...typography.screenTitle,
     color: colors.brandPrimary,
-    textAlign: 'center',
-  },
-  heroSubtitle: {
-    ...typography.small,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    textAlign: 'center',
-  },
-  cardContainer: {
-    backgroundColor: colors.bgSurface,
-    borderRadius: borderRadius.xl,
-    padding: spacing.xxl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...shadows.md,
-  },
-  cardHeader: {
-    marginBottom: spacing.xl,
-  },
-  cardTitle: {
-    ...typography.sectionTitle,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  cardSubtitle: {
-    ...typography.small,
-    color: colors.textMuted,
-  },
-  margoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.md,
-  },
-  margoNote: {
-    flex: 1,
+    marginBottom: spacing.xxl,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -407,37 +304,11 @@ const styles = StyleSheet.create({
   submitButton: {
     marginTop: spacing.sm,
   },
-  demoSection: {
-    marginTop: spacing.xxl,
-    paddingTop: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  demoTitle: {
-    ...typography.levelLabel,
-    color: colors.textMuted,
-    marginBottom: spacing.sm,
-  },
-  demoRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  demoChip: {
-    flex: 1,
-    paddingHorizontal: spacing.sm,
-  },
-  footerText: {
-    ...typography.small,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.xxl,
-    paddingHorizontal: spacing.md,
-  },
   registerLinkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
   },
   registerLinkText: {
     ...typography.small,
@@ -447,5 +318,14 @@ const styles = StyleSheet.create({
     ...typography.small,
     fontFamily: fonts.textBold,
     color: colors.brandPrimary,
+  },
+  demoRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xxl,
+  },
+  demoChip: {
+    flex: 1,
+    paddingHorizontal: spacing.sm,
   },
 });

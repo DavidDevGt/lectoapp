@@ -86,24 +86,22 @@ describe('LoginScreen', () => {
     fireEvent.press(getByRole('link', { name: 'Crear una cuenta nueva' }));
     expect(mockNavigate).toHaveBeenCalledWith('Register');
   });
-  it('saluda con la voz de Margen y sin lenguaje de juego', () => {
-    const { getByRole, queryByText } = render(
+  it('es mínimo: solo marca, dos campos, botón y enlace de registro', () => {
+    const { getByRole, queryByText, queryByLabelText } = render(
       <LoginScreen navigation={navigation} route={route} />,
     );
-    expect(getByRole('header', { name: 'Hola. Vamos a leer.' })).toBeTruthy();
+    expect(getByRole('header', { name: 'LectoApp' })).toBeTruthy();
+    // Sin saludo, subtítulo, eslogan, nota de Margo ni texto de pie.
+    expect(queryByText(/Hola. Vamos a leer|Lee con lápiz|Yo te dejo notas|Lee sin internet|Ingresa con tu cuenta/)).toBeNull();
     expect(queryByText(/Aventura|Gamificada|puntos/i)).toBeNull();
+    expect(queryByLabelText('Correo escolar o de estudiante')).toBeTruthy();
   });
 
   it('usa la tipografía de títulos de los tokens, sin negrita', () => {
     const { getByRole } = render(<LoginScreen navigation={navigation} route={route} />);
-    const style = StyleSheet.flatten(getByRole('header', { name: 'Hola. Vamos a leer.' }).props.style);
+    const style = StyleSheet.flatten(getByRole('header', { name: 'LectoApp' }).props.style);
     expect(style.fontFamily).toBe(fonts.display);
     expect(style.fontWeight).toBeUndefined();
-  });
-
-  it('deja una nota de Margo al margen mientras el grado no se conoce', () => {
-    const { getByText } = render(<LoginScreen navigation={navigation} route={route} />);
-    expect(getByText('Yo te dejo notas en el margen.')).toBeTruthy();
   });
 
   it('alterna la visibilidad de la contraseña con un botón accesible', () => {
