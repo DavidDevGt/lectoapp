@@ -44,7 +44,7 @@
 .titleCell {
   font-weight: var(--weight-bold);
   color: var(--color-text-primary);
-  max-width: 300px;
+  max-width: 18rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -56,9 +56,21 @@
   text-align: center;
 }
 
+.numericHead {
+  text-align: center;
+}
+
+.actionsHead {
+  text-align: right;
+}
+
+/* Cinco ranuras de ancho fijo: cada acción cae en la misma columna en todas las filas,
+   aunque a una fila le falte Publicar o Archivar. */
 .actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 6rem 7.5rem 8.5rem 7.5rem 7rem;
   align-items: center;
+  justify-content: end;
   gap: var(--space-2);
 }
 

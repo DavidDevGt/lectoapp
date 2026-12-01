@@ -58,9 +58,9 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
           <tr>
             <th>Título</th>
             <th>Nivel</th>
-            <th style={{ textAlign: 'center' }}>Preguntas</th>
+            <th className={styles.numericHead}>Preguntas</th>
             <th>Estado</th>
-            <th style={{ textAlign: 'right' }}>Acciones</th>
+            <th className={styles.actionsHead}>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -77,7 +77,7 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
                 </Badge>
               </td>
               <td>
-                <div className={styles.actions} style={{ justifyContent: 'flex-end' }}>
+                <div className={styles.actions}>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -94,7 +94,7 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
                     size="sm"
                     leftIcon={<ListChecks size={14} aria-hidden="true" />}
                   >
-                    Preguntas ({reading.questionsCount})
+                    Preguntas
                   </Button>
 
                   <Button
@@ -118,19 +118,6 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
                       Publicar
                     </Button>
                   )}
-
-                  {reading.status !== 'ARCHIVED' && (
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      isLoading={archive.isPending}
-                      leftIcon={<Archive size={14} aria-hidden="true" />}
-                      onClick={() => handleArchive(reading.id)}
-                    >
-                      Archivar
-                    </Button>
-                  )}
-
                   {reading.status === 'ARCHIVED' && (
                     <Button
                       variant="secondary"
@@ -141,6 +128,21 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
                     >
                       Desarchivar
                     </Button>
+                  )}
+                  {reading.status === 'PUBLISHED' && <span aria-hidden="true" />}
+
+                  {reading.status !== 'ARCHIVED' ? (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      isLoading={archive.isPending}
+                      leftIcon={<Archive size={14} aria-hidden="true" />}
+                      onClick={() => handleArchive(reading.id)}
+                    >
+                      Archivar
+                    </Button>
+                  ) : (
+                    <span aria-hidden="true" />
                   )}
                 </div>
               </td>
