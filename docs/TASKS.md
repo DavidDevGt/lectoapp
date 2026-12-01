@@ -157,6 +157,13 @@ Pendiente a propósito, para la Fase 4 (cambiaría el aspecto): escala tipográf
 - [x] Parpadeo de LectoBot probado en un Android real: fluido (redibuja la capa del rostro cada 2–6 s, sin driver nativo)
 - [x] `docs/brand/` actualizado: la mascota es LectoBot (sección 8 de la dirección Margen reescrita)
 
+### Contenido inicial (seed)
+- [x] 6 lecturas originales con 6 preguntas cada una (Principiante e Intermedio, un texto por nivel de comprensión), en `backend/prisma/seed/lecturas.ts`; reemplazan las 3 lecturas de relleno, que el seed archiva con soft delete
+- [x] Pruebas que validan el contenido contra los esquemas Zod, el mínimo de 5 preguntas y el sanitizador (`backend/tests/seed/`)
+- [ ] Lecturas para Avanzado, Experto y Supremo (hoy solo hay hasta Intermedio)
+- [ ] Revisión del contenido por un docente antes de usarlo con estudiantes
+- [ ] Lenguas mayas: sin soporte hoy (no hay campo de idioma en `Reading`); requiere traductores y permiso de la ALMG
+
 ## 🚫 Bloqueados
 
 | Item | Razón | Acción requerida |
