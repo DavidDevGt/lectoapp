@@ -12,10 +12,21 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { borderRadius, colors, layout, shadows, spacing, touchTarget } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  layout,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+} from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, toUserMessage } from '../api/errors';
 import { Button } from '../components/ui/Button';
+import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
+import { UiIcon } from '../components/icons/UiIcon';
 import type { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
@@ -102,20 +113,22 @@ export function RegisterScreen({ navigation }: Props) {
                 Crear cuenta
               </Text>
               <Text style={styles.heroSubtitle}>
-                Únete a LectoApp y comienza tu aventura de comprensión lectora
+                Crea tu cuenta para leer, responder y guardar tu avance.
               </Text>
+              {shouldShowMargo(gradeLevel) && (
+                <View style={styles.margoRow}>
+                  <Margo pose="curioso" size={36} />
+                  <View style={styles.margoNote}>
+                    <MarginNote>Yo te dejo notas en el margen.</MarginNote>
+                  </View>
+                </View>
+              )}
             </View>
 
             <View style={styles.cardContainer}>
               {Boolean(errorMessage) && (
                 <View style={styles.errorBanner} accessibilityRole="alert" accessible>
-                  <Text
-                    style={styles.errorIcon}
-                    importantForAccessibility="no"
-                    accessibilityElementsHidden
-                  >
-                    ⚠️
-                  </Text>
+                  <UiIcon name="warning" size={20} color={colors.pendingFg} />
                   <Text style={styles.errorText}>{errorMessage}</Text>
                 </View>
               )}
@@ -221,13 +234,11 @@ export function RegisterScreen({ navigation }: Props) {
                     accessibilityState={{ selected: showPassword }}
                     accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
-                    <Text
-                      style={styles.eyeIcon}
-                      importantForAccessibility="no"
-                      accessibilityElementsHidden
-                    >
-                      {showPassword ? '🙈' : '👁️'}
-                    </Text>
+                    <UiIcon
+                      name={showPassword ? 'eyeOff' : 'eye'}
+                      size={22}
+                      color={colors.textSecondary}
+                    />
                   </Pressable>
                 </View>
               </View>
@@ -271,13 +282,11 @@ export function RegisterScreen({ navigation }: Props) {
                     accessibilityState={{ selected: showConfirm }}
                     accessibilityLabel={showConfirm ? 'Ocultar confirmación' : 'Mostrar confirmación'}
                   >
-                    <Text
-                      style={styles.eyeIcon}
-                      importantForAccessibility="no"
-                      accessibilityElementsHidden
-                    >
-                      {showConfirm ? '🙈' : '👁️'}
-                    </Text>
+                    <UiIcon
+                      name={showConfirm ? 'eyeOff' : 'eye'}
+                      size={22}
+                      color={colors.textSecondary}
+                    />
                   </Pressable>
                 </View>
               </View>
@@ -305,13 +314,11 @@ export function RegisterScreen({ navigation }: Props) {
                   >
                     {gradeLevel || 'Selecciona tu grado'}
                   </Text>
-                  <Text
-                    style={styles.eyeIcon}
-                    importantForAccessibility="no"
-                    accessibilityElementsHidden
-                  >
-                    {showGradePicker ? '🔼' : '🔽'}
-                  </Text>
+                  <UiIcon
+                    name={showGradePicker ? 'chevronUp' : 'chevronDown'}
+                    size={22}
+                    color={colors.textSecondary}
+                  />
                 </Pressable>
                 {showGradePicker && (
                   <View style={styles.gradeOptions}>
@@ -336,7 +343,7 @@ export function RegisterScreen({ navigation }: Props) {
                           {level}
                         </Text>
                         {gradeLevel === level && (
-                          <Text style={styles.gradeCheck} importantForAccessibility="no">✓</Text>
+                          <UiIcon name="check" size={20} color={colors.brandPrimary} />
                         )}
                       </Pressable>
                     ))}
@@ -395,17 +402,22 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   heroTitle: {
-    fontSize: 32,
-    fontWeight: '900',
+    ...typography.screenTitle,
     color: colors.brandPrimary,
-    letterSpacing: -0.8,
   },
   heroSubtitle: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textSecondary,
-    fontWeight: '500',
     marginTop: spacing.xs,
-    lineHeight: 20,
+  },
+  margoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  margoNote: {
+    flex: 1,
   },
   cardContainer: {
     backgroundColor: colors.bgSurface,
@@ -418,31 +430,28 @@ const styles = StyleSheet.create({
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: colors.dangerBg,
+    backgroundColor: colors.pendingBg,
     padding: spacing.md,
     borderRadius: borderRadius.md,
     marginBottom: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.dangerSolid,
+    borderColor: colors.pendingFg,
   },
-  errorIcon: { fontSize: 16 },
   errorText: {
+    ...typography.small,
     flex: 1,
-    color: colors.dangerFg,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '700',
+    color: colors.pendingFg,
   },
   inputGroup: { marginBottom: spacing.lg },
   inputLabel: {
+    ...typography.levelLabel,
     fontSize: 14,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.xs + 2,
   },
   optionalLabel: {
-    fontWeight: '400',
+    fontFamily: fonts.text,
     color: colors.textMuted,
     fontSize: 13,
   },
@@ -451,7 +460,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.bgSunken,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
     minHeight: touchTarget.comfortable,
@@ -461,17 +470,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgSurface,
   },
   inputWrapperError: {
-    borderColor: colors.dangerSolid,
+    borderColor: colors.pendingFg,
   },
   textInput: {
     flex: 1,
     paddingVertical: spacing.md,
-    fontSize: 16,
+    ...typography.option,
     color: colors.textPrimary,
-    fontWeight: '500',
   },
   eyeToggle: { padding: spacing.sm },
-  eyeIcon: { fontSize: 18 },
   gradeSelector: { cursor: 'pointer' } as object,
   gradeOptions: {
     marginTop: spacing.xs,
@@ -493,12 +500,13 @@ const styles = StyleSheet.create({
   },
   gradeOptionActive: { backgroundColor: colors.brandTint },
   gradeOptionText: {
-    fontSize: 15,
+    ...typography.option,
     color: colors.textPrimary,
-    fontWeight: '500',
   },
-  gradeOptionTextActive: { color: colors.brandPrimary, fontWeight: '700' },
-  gradeCheck: { fontSize: 16, color: colors.brandPrimary },
+  gradeOptionTextActive: {
+    fontFamily: fonts.textBold,
+    color: colors.brandPrimary,
+  },
   submitButton: { marginTop: spacing.sm },
   loginLinkRow: {
     flexDirection: 'row',
@@ -507,13 +515,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
   },
   loginLinkText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
-    fontWeight: '500',
   },
   loginLinkAction: {
-    fontSize: 14,
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.brandPrimary,
-    fontWeight: '700',
   },
 });

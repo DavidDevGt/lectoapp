@@ -1,8 +1,19 @@
-import React, { useEffect } from 'react';
-import { AccessibilityInfo, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { borderRadius, colors, layout, shadows, spacing } from '../theme/colors';
+import React, { useEffect, useRef } from 'react';
+import { AccessibilityInfo, Animated, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  borderRadius,
+  colors,
+  duration,
+  fonts,
+  layout,
+  shadows,
+  spacing,
+  typography,
+} from '../theme/colors';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { ProgressionLevel, SubmitProgressResult } from '../types/api';
-import { progressionLabel } from './Badge';
+import { progressionLabel, progressionStep } from './Badge';
+import { Margo, MarginNote, shouldShowMargo } from './Margo';
 import { Button } from './ui/Button';
 
 interface CelebrationModalProps {
@@ -10,6 +21,54 @@ interface CelebrationModalProps {
   result: SubmitProgressResult | null;
   onClose: () => void;
   onRetry: () => void;
+}
+
+/** Máximo de líneas de subrayador: cada una es una idea entendida, nunca velocidad ni puntaje. */
+const MAX_IDEA_LINES = 5;
+/** Umbral de la regla del producto (>= 70 %): solo para decir cuántas respuestas faltan, nunca para calificar. */
+const PASS_RATIO = 0.7;
+
+/**
+ * Una línea de resaltador por idea entendida, escalonadas. Con "reducir movimiento"
+ * aparecen de golpe con el mismo mensaje.
+ */
+function IdeaLines({ count }: { count: number }): React.JSX.Element | null {
+  const reducedMotion = useReducedMotion();
+  const lines = useRef(Array.from({ length: MAX_IDEA_LINES }, () => new Animated.Value(0))).current;
+  const shown = Math.min(MAX_IDEA_LINES, Math.max(0, count));
+
+  useEffect(() => {
+    if (reducedMotion) {
+      lines.forEach((line) => line.setValue(1));
+      return;
+    }
+    lines.forEach((line) => line.setValue(0));
+    const animation = Animated.stagger(
+      duration.fast,
+      lines.slice(0, shown).map((line) =>
+        Animated.timing(line, { toValue: 1, duration: duration.slow, useNativeDriver: false }),
+      ),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [lines, shown, reducedMotion]);
+
+  if (shown === 0) return null;
+
+  return (
+    <View style={styles.ideaLines} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      {lines.slice(0, shown).map((line, index) => (
+        <Animated.View
+          key={index}
+          testID="idea-line"
+          style={[
+            styles.ideaLine,
+            { width: line.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
+          ]}
+        />
+      ))}
+    </View>
+  );
 }
 
 export function CelebrationModal({ visible, result, onClose, onRetry }: CelebrationModalProps) {
@@ -20,8 +79,8 @@ export function CelebrationModal({ visible, result, onClose, onRetry }: Celebrat
     if (!visible || !result) return;
     AccessibilityInfo.announceForAccessibility(
       passed
-        ? `Aprobaste con ${percentage} por ciento.`
-        : `Obtuviste ${percentage} por ciento. Necesitas 70 por ciento para aprobar.`,
+        ? `Completaste la lectura con ${percentage} por ciento.`
+        : `Obtuviste ${percentage} por ciento. Para completar esta lectura necesitas 70 por ciento.`,
     );
   }, [visible, result, passed, percentage]);
 
@@ -31,24 +90,41 @@ export function CelebrationModal({ visible, result, onClose, onRetry }: Celebrat
   // El backend solo premia la primera aprobación; decirlo evita que el estudiante
   // crea que el reintento le sumó puntos.
   const earnedPoints = rewards.pointsEarned > 0;
+  const needed = Math.ceil(attempt.totalQuestions * PASS_RATIO);
+  const ideas = Math.min(MAX_IDEA_LINES, attempt.score);
+  const newLevel = rewards.newLevel as ProgressionLevel | null;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.modalCard} accessibilityViewIsModal accessible={false}>
           <ScrollView contentContainerStyle={styles.scrollContent}>
-            <Text style={styles.emojiHeader} importantForAccessibility="no" accessibilityElementsHidden>
-              {passed ? '🎉' : '💪'}
-            </Text>
-
             <Text style={styles.title} accessibilityRole="header">
-              {passed ? '¡Excelente trabajo!' : '¡Buen intento!'}
+              {passed ? 'Completaste la lectura' : 'Revisemos la lectura'}
             </Text>
             <Text style={styles.subtitle}>
               {passed
-                ? 'Completaste esta evaluación y alcanzaste el puntaje requerido.'
-                : 'Necesitas 70% o más para aprobar este reto. Repasa la lectura e inténtalo otra vez.'}
+                ? `Lograste ${attempt.score} de ${attempt.totalQuestions}. Esta lectura ya cuenta como completada.`
+                : `Lograste ${attempt.score} de ${attempt.totalQuestions}. Para completar esta lectura necesitas ${needed}.`}
             </Text>
+
+            {ideas > 0 && (
+              <View style={styles.ideasBlock}>
+                <IdeaLines count={ideas} />
+                <Text style={styles.ideasText}>
+                  {ideas === 1 ? 'Subrayaste 1 idea' : `Subrayaste ${ideas} ideas`}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.noteRow}>
+              {shouldShowMargo(undefined) && <Margo pose="señala" size={34} />}
+              <View style={styles.noteText}>
+                <MarginNote>
+                  {passed ? 'Entendiste la idea central.' : 'Relee el texto y vuelve cuando quieras.'}
+                </MarginNote>
+              </View>
+            </View>
 
             <View style={styles.scoreContainer}>
               <Text
@@ -71,24 +147,22 @@ export function CelebrationModal({ visible, result, onClose, onRetry }: Celebrat
                     +{rewards.pointsEarned} puntos · {rewards.totalPoints} en total
                   </Text>
                 </View>
-              ) : (
+              ) : progress.completed ? (
                 <Text style={styles.noRewardText}>
-                  {progress.completed
-                    ? 'Ya habías aprobado esta lectura, así que no suma puntos nuevos.'
-                    : 'Aprueba con 70% o más para ganar puntos.'}
+                  Ya habías completado esta lectura, así que no suma puntos nuevos.
                 </Text>
-              )}
+              ) : null}
 
-              {rewards.levelUp && rewards.newLevel && (
+              {rewards.levelUp && newLevel && (
                 <View style={[styles.rewardChip, styles.levelUpChip]}>
                   <Text style={styles.levelUpText}>
-                    ¡Subiste a nivel {progressionLabel(rewards.newLevel as ProgressionLevel)}!
+                    {`Pasaste al tramo ${progressionStep(newLevel)} de 5 · ${progressionLabel(newLevel)}`}
                   </Text>
                 </View>
               )}
 
               <Text style={styles.attemptsText}>
-                Mejor puntaje: {Math.round(progress.bestScore)}% · Intento {progress.attempts}
+                Mejor resultado: {Math.round(progress.bestScore)}% · Intento {progress.attempts}
               </Text>
             </View>
 
@@ -131,24 +205,44 @@ const styles = StyleSheet.create({
     padding: spacing.xxl,
     alignItems: 'center',
   },
-  emojiHeader: {
-    fontSize: 48,
-    marginBottom: spacing.md,
-  },
   title: {
-    fontSize: 24,
-    fontWeight: '900',
+    ...typography.screenTitle,
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.xs + 2,
-    letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 15,
+    ...typography.feedback,
     color: colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 21,
+    marginBottom: spacing.lg,
+  },
+  ideasBlock: {
+    width: '100%',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  ideaLines: {
+    gap: spacing.xs + 2,
+  },
+  ideaLine: {
+    height: 8,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.literalBg,
+  },
+  ideasText: {
+    ...typography.feedback,
+    color: colors.textPrimary,
+  },
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    width: '100%',
     marginBottom: spacing.xl,
+  },
+  noteText: {
+    flex: 1,
   },
   scoreContainer: {
     backgroundColor: colors.bgSunken,
@@ -162,14 +256,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   scoreValue: {
+    fontFamily: fonts.textBold,
     fontSize: 40,
-    fontWeight: '900',
+    lineHeight: 48,
   },
   scoreDetail: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
     marginTop: spacing.xs,
-    fontWeight: '700',
     textAlign: 'center',
   },
   rewardsColumn: {
@@ -187,33 +281,30 @@ const styles = StyleSheet.create({
     borderColor: colors.goldSolid,
   },
   rewardText: {
-    fontSize: 14,
-    fontWeight: '800',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.goldFg,
     textAlign: 'center',
   },
   noRewardText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
     textAlign: 'center',
-    lineHeight: 20,
-    fontWeight: '600',
   },
   levelUpChip: {
     backgroundColor: colors.successBg,
     borderColor: colors.successSolid,
   },
   levelUpText: {
-    fontSize: 14,
-    fontWeight: '800',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.successFg,
     textAlign: 'center',
   },
   attemptsText: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.textMuted,
     textAlign: 'center',
-    fontWeight: '600',
   },
   actionButtons: {
     width: '100%',

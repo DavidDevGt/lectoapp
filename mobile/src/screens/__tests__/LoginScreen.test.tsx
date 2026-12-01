@@ -1,5 +1,7 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { fonts } from '../../theme/colors';
 // Importacion estatica para que Jest (sin vm-modules) pueda usarla
 import { ApiError } from '../../api/errors';
 
@@ -83,5 +85,33 @@ describe('LoginScreen', () => {
     const { getByRole } = render(<LoginScreen navigation={navigation} route={route} />);
     fireEvent.press(getByRole('link', { name: 'Crear una cuenta nueva' }));
     expect(mockNavigate).toHaveBeenCalledWith('Register');
+  });
+  it('saluda con la voz de Margen y sin lenguaje de juego', () => {
+    const { getByRole, queryByText } = render(
+      <LoginScreen navigation={navigation} route={route} />,
+    );
+    expect(getByRole('header', { name: 'Hola. Vamos a leer.' })).toBeTruthy();
+    expect(queryByText(/Aventura|Gamificada|puntos/i)).toBeNull();
+  });
+
+  it('usa la tipografía de títulos de los tokens, sin negrita', () => {
+    const { getByRole } = render(<LoginScreen navigation={navigation} route={route} />);
+    const style = StyleSheet.flatten(getByRole('header', { name: 'Hola. Vamos a leer.' }).props.style);
+    expect(style.fontFamily).toBe(fonts.display);
+    expect(style.fontWeight).toBeUndefined();
+  });
+
+  it('deja una nota de Margo al margen mientras el grado no se conoce', () => {
+    const { getByText } = render(<LoginScreen navigation={navigation} route={route} />);
+    expect(getByText('Yo te dejo notas en el margen.')).toBeTruthy();
+  });
+
+  it('alterna la visibilidad de la contraseña con un botón accesible', () => {
+    const { getByRole, queryByRole } = render(
+      <LoginScreen navigation={navigation} route={route} />,
+    );
+    fireEvent.press(getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(queryByRole('button', { name: 'Mostrar contraseña' })).toBeNull();
+    expect(getByRole('button', { name: 'Ocultar contraseña' })).toBeTruthy();
   });
 });

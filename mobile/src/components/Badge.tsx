@@ -40,6 +40,11 @@ export function progressionLabel(level: ProgressionLevel): string {
   return PROGRESSION[level]?.label ?? level;
 }
 
+/** Posición del tramo, de 1 a 5 (1 si el nivel no se reconoce). */
+export function progressionStep(level: ProgressionLevel): number {
+  return PROGRESSION[level]?.step ?? 1;
+}
+
 type BadgeProps =
   | { type: 'comprehension'; level: ComprehensionLevel; size?: 'sm' | 'md' }
   | { type: 'progression'; level: ProgressionLevel; size?: 'sm' | 'md' };

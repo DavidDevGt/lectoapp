@@ -1,8 +1,17 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { borderRadius, colors, shadows, spacing } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+} from '../theme/colors';
 import { ReadingListItem } from '../types/api';
-import { Badge, comprehensionLabel } from './Badge';
+import { Badge, comprehensionLabel, progressionLabel, progressionStep } from './Badge';
+import { UiIcon } from './icons/UiIcon';
 
 interface ReadingCardProps {
   reading: ReadingListItem;
@@ -10,6 +19,7 @@ interface ReadingCardProps {
 }
 
 function ReadingCardComponent({ reading, onPress }: ReadingCardProps) {
+  const tramo = `Tramo ${progressionStep(reading.progressionLevel)} · ${progressionLabel(reading.progressionLevel)}`;
   const questionsLabel =
     reading.questionsCount === 1 ? '1 pregunta' : `${reading.questionsCount} preguntas`;
 
@@ -19,6 +29,8 @@ function ReadingCardComponent({ reading, onPress }: ReadingCardProps) {
       // Una sola etiqueta compuesta: el lector de pantalla no recorre badge por badge.
       accessibilityLabel={`${reading.title}. Comprensión ${comprehensionLabel(
         reading.comprehensionLevel,
+      )}. Tramo ${progressionStep(reading.progressionLevel)}, ${progressionLabel(
+        reading.progressionLevel,
       )}. ${reading.estimatedTimeMin} minutos de lectura. ${questionsLabel}.`}
       accessibilityHint="Abre la lectura"
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
@@ -27,7 +39,7 @@ function ReadingCardComponent({ reading, onPress }: ReadingCardProps) {
       <View style={styles.cardHeader} importantForAccessibility="no-hide-descendants">
         <Badge type="comprehension" level={reading.comprehensionLevel} />
         <View style={styles.timeBadge}>
-          <Text style={styles.timeIcon}>⏱️</Text>
+          <UiIcon name="clock" size={14} color={colors.textSecondary} />
           <Text style={styles.timeText}>{reading.estimatedTimeMin} min</Text>
         </View>
       </View>
@@ -35,15 +47,19 @@ function ReadingCardComponent({ reading, onPress }: ReadingCardProps) {
       <Text style={styles.title} importantForAccessibility="no-hide-descendants">
         {reading.title}
       </Text>
+      <Text style={styles.tramo} importantForAccessibility="no-hide-descendants">
+        {tramo}
+      </Text>
 
       <View style={styles.footer} importantForAccessibility="no-hide-descendants">
         <View style={styles.questionsContainer}>
-          <Text style={styles.questionsIcon}>📝</Text>
+          <UiIcon name="questions" size={16} color={colors.textSecondary} />
           <Text style={styles.questionsText}>{questionsLabel}</Text>
         </View>
 
         <View style={styles.actionBtn}>
-          <Text style={styles.actionBtnText}>Leer →</Text>
+          <Text style={styles.actionBtnText}>Leer</Text>
+          <UiIcon name="chevronRight" size={16} color={colors.brandFg} />
         </View>
       </View>
     </Pressable>
@@ -85,21 +101,19 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     gap: spacing.xs,
   },
-  timeIcon: {
-    fontSize: 12,
-  },
   timeText: {
-    fontSize: 13,
+    ...typography.levelLabel,
     color: colors.textSecondary,
-    fontWeight: '700',
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
+    ...typography.question,
     color: colors.textPrimary,
-    lineHeight: 25,
+    marginBottom: spacing.xs,
+  },
+  tramo: {
+    ...typography.small,
+    color: colors.textSecondary,
     marginBottom: spacing.lg,
-    letterSpacing: -0.3,
   },
   footer: {
     flexDirection: 'row',
@@ -116,25 +130,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs + 2,
   },
-  questionsIcon: {
-    fontSize: 14,
-  },
   questionsText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textSecondary,
-    fontWeight: '600',
   },
   actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: touchTarget.min,
     backgroundColor: colors.brandBg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
     borderRadius: borderRadius.full,
     borderWidth: 1,
     borderColor: colors.brandLightText,
   },
   actionBtnText: {
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.brandFg,
-    fontWeight: '800',
-    fontSize: 14,
   },
 });

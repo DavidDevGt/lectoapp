@@ -13,12 +13,22 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { borderRadius, colors, duration, layout, spacing, touchTarget } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  duration,
+  fonts,
+  layout,
+  spacing,
+  touchTarget,
+  typography,
+} from '../theme/colors';
 import { SubmitProgressResult } from '../types/api';
 import { ApiError, toUserMessage } from '../api/errors';
 import { CelebrationModal } from '../components/CelebrationModal';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/ScreenState';
+import { UiIcon } from '../components/icons/UiIcon';
 import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -79,7 +89,7 @@ export function QuizScreen({ route, navigation }: Props) {
       }
       Alert.alert(
         '¿Salir de la evaluación?',
-        'Si sales ahora perderás las respuestas que ya marcaste.',
+        'Si sales, tus respuestas de este intento no se guardan. Tu progreso anterior sí.',
         [
           { text: 'Seguir respondiendo', style: 'cancel' },
           { text: 'Salir y descartar', style: 'destructive', onPress: onConfirm },
@@ -194,9 +204,8 @@ export function QuizScreen({ route, navigation }: Props) {
   if (savedForLater) {
     return (
       <EmptyState
-        emoji="💾"
-        title="¡Respuestas guardadas!"
-        message="No hay conexión ahora. Tu cuestionario está seguro en tu celular y se calificará solo cuando tengas datos."
+        title="Respuestas guardadas"
+        message="No hay conexión por ahora. Tus respuestas están guardadas en el teléfono y se calificarán cuando tengas datos."
         action={{ label: 'Volver a mis lecturas', onPress: leaveQuiz }}
       />
     );
@@ -206,9 +215,8 @@ export function QuizScreen({ route, navigation }: Props) {
     // No es un error: la lectura existe, simplemente aún no tiene cuestionario.
     return (
       <EmptyState
-        emoji="📝"
         title="Todavía no hay cuestionario"
-        message="Tu docente aún no ha publicado preguntas para esta lectura. Puedes seguir leyendo mientras tanto."
+        message="Esta lectura aún no tiene preguntas publicadas. Puedes seguir leyendo mientras tanto."
         action={{ label: 'Volver a la lectura', onPress: leaveQuiz }}
       />
     );
@@ -226,7 +234,8 @@ export function QuizScreen({ route, navigation }: Props) {
             style={styles.exitBtn}
             onPress={() => confirmExit(leaveQuiz)}
           >
-            <Text style={styles.exitBtnText}>✕ Salir</Text>
+            <UiIcon name="close" size={18} color={colors.brandPrimary} />
+            <Text style={styles.exitBtnText}>Salir</Text>
           </Pressable>
 
           <Text style={styles.quizTitle} numberOfLines={1}>
@@ -369,19 +378,20 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   exitBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     minHeight: touchTarget.min,
-    justifyContent: 'center',
     paddingRight: spacing.sm,
   },
   exitBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.brandPrimary,
   },
   quizTitle: {
+    ...typography.small,
     flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
     color: colors.textMuted,
     textAlign: 'right',
   },
@@ -397,8 +407,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
   },
   questionCounter: {
-    fontSize: 13,
-    fontWeight: '800',
+    ...typography.levelLabel,
     color: colors.textMuted,
   },
   contentScroll: {
@@ -421,17 +430,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   questionPrompt: {
-    fontSize: 18,
-    fontWeight: '800',
+    ...typography.question,
     color: colors.textPrimary,
-    lineHeight: 26,
   },
   optionsHeader: {
-    fontSize: 12,
-    fontWeight: '800',
+    ...typography.levelLabel,
     color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: spacing.sm,
     paddingLeft: spacing.xs,
   },
@@ -446,7 +450,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     padding: spacing.lg,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     gap: spacing.md,
   },
   optionCardSelected: {
@@ -472,35 +476,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandPrimary,
   },
   optionText: {
+    ...typography.option,
     flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
     color: colors.textPrimary,
-    lineHeight: 22,
   },
   optionTextSelected: {
+    fontFamily: fonts.textBold,
     color: colors.brandFg,
-    fontWeight: '700',
   },
   submitErrorBanner: {
     marginTop: spacing.xl,
-    backgroundColor: colors.dangerBg,
+    backgroundColor: colors.pendingBg,
     borderWidth: 1,
-    borderColor: colors.dangerSolid,
+    borderColor: colors.pendingFg,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     gap: spacing.xs,
   },
   submitErrorText: {
-    color: colors.dangerFg,
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 20,
+    ...typography.small,
+    fontFamily: fonts.textBold,
+    color: colors.pendingFg,
   },
   submitErrorHint: {
-    color: colors.dangerFg,
-    fontSize: 13,
-    lineHeight: 18,
+    ...typography.small,
+    color: colors.pendingFg,
   },
   footer: {
     padding: spacing.lg,

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { buildOverallProgress } from '../../test/fixtures';
 import { ApiError } from '../../api/errors';
+import { fonts } from '../../theme/colors';
 
 const mockAlert = jest.fn();
 
@@ -123,5 +124,47 @@ describe('ProfileScreen', () => {
     await act(async () => { fireEvent.press(logoutBtn); });
     expect(mockAlert).toHaveBeenCalled();
     expect(mockLogout).toHaveBeenCalled();
+  });
+
+  it('muestra una fila por nivel de comprensión con su glosa y la cobertura en lecturas', async () => {
+    mockGetMyProgress.mockResolvedValue(buildOverallProgress());
+    const { findByLabelText, getByText } = render(<ProfileScreen />);
+    for (const name of ['Literal', 'Inferencial', 'Crítico']) {
+      expect(await findByLabelText(`${name}: 2 de 4 lecturas completadas`)).toBeTruthy();
+    }
+    expect(getByText('Lo que dice el texto')).toBeTruthy();
+    expect(getByText('Lo que el texto deja entender')).toBeTruthy();
+    expect(getByText('Lo que tú piensas del texto')).toBeTruthy();
+  });
+
+  it('presenta cobertura y no dominio: sin porcentajes por nivel', async () => {
+    mockGetMyProgress.mockResolvedValue(buildOverallProgress());
+    const { findByText, queryByText } = render(<ProfileScreen />);
+    await findByText('6 / 12');
+    expect(queryByText('50%')).toBeNull();
+    expect(queryByText(/domin/i)).toBeNull();
+  });
+
+  it('nombra el tramo del estudiante y no a la persona', async () => {
+    mockGetMyProgress.mockResolvedValue(buildOverallProgress({ currentLevel: 'INTERMEDIATE' }));
+    const { findByLabelText } = render(<ProfileScreen />);
+    expect(await findByLabelText('Nivel de estudiante: Tramo 2 de 5, Intermedio')).toBeTruthy();
+  });
+
+  it('mantiene puntos y racha como información con etiqueta accesible', async () => {
+    mockGetMyProgress.mockResolvedValue(buildOverallProgress({ totalPoints: 450, streak: 4 }));
+    const { findByLabelText } = render(<ProfileScreen />);
+    expect(await findByLabelText('450 puntos totales')).toBeTruthy();
+    expect(await findByLabelText('Racha de lectura: 4 días')).toBeTruthy();
+  });
+
+  it('titula las secciones con la tipografía de títulos, sin negrita', async () => {
+    mockGetMyProgress.mockResolvedValue(buildOverallProgress());
+    const { findByRole } = render(<ProfileScreen />);
+    const heading = await findByRole('header', { name: 'Niveles de comprensión' });
+    const style = StyleSheet.flatten(heading.props.style);
+    expect(style.fontFamily).toBe(fonts.display);
+    expect(style.fontWeight).toBeUndefined();
+    expect(style.textTransform).toBeUndefined();
   });
 });

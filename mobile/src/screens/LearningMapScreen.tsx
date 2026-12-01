@@ -12,12 +12,22 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { borderRadius, colors, layout, spacing, touchTarget } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  layout,
+  spacing,
+  touchTarget,
+  typography,
+} from '../theme/colors';
 import { ReadingListItem } from '../types/api';
 import { useSync } from '../offline/SyncContext';
 import { SyncStatusBanner } from '../components/SyncStatusBanner';
 import { isAborted } from '../api/errors';
 import { ReadingCard } from '../components/ReadingCard';
+import { LevelIcon } from '../components/icons/LevelIcon';
+import { Margo, shouldShowMargo } from '../components/Margo';
 import { ErrorState, EmptyState, LoadingState } from '../components/ui/ScreenState';
 import type { RootStackParamList, TabParamList } from '../navigation/types';
 
@@ -27,13 +37,19 @@ type Props = CompositeScreenProps<
 >;
 
 const COMPREHENSION_FILTERS = [
-  { key: 'ALL', label: 'Todas las Lecturas', icon: '🌟' },
-  { key: 'LITERAL', label: 'Comprensión Literal', icon: '🔍' },
-  { key: 'INFERENTIAL', label: 'Comprensión Inferencial', icon: '🧠' },
-  { key: 'CRITICAL', label: 'Comprensión Crítica', icon: '💡' },
+  { key: 'ALL', label: 'Todas' },
+  { key: 'LITERAL', label: 'Literal' },
+  { key: 'INFERENTIAL', label: 'Inferencial' },
+  { key: 'CRITICAL', label: 'Crítico' },
 ] as const;
 
 const PAGE_SIZE = 20;
+
+const iconColor = {
+  LITERAL: colors.literalSolid,
+  INFERENTIAL: colors.inferentialSolid,
+  CRITICAL: colors.criticalSolid,
+} as const;
 
 export function LearningMapScreen({ navigation }: Props) {
   const { repository, contentVersion, syncNow } = useSync();
@@ -115,24 +131,33 @@ export function LearningMapScreen({ navigation }: Props) {
 
   const activeFilterLabel =
     COMPREHENSION_FILTERS.find((f) => f.key === filter)?.label ?? 'este nivel';
+  // Aún no se conoce el grado del estudiante en la sesión: Margo aparece por defecto.
+  const showMargo = shouldShowMargo(undefined);
 
   return (
     <View style={styles.container}>
       {/* Banner y filtros quedan fijos: siempre accesibles y, al no vivir dentro de
           ListHeaderComponent, la fila de filtros ya no se remonta ni pierde su scroll. */}
       <View style={styles.bannerCard}>
-        <Text style={styles.bannerTitle} accessibilityRole="header">
-          Tu Ruta de Lectura
-        </Text>
-        <Text style={styles.bannerSubtitle}>
-          Supera cada reto de comprensión, acumula puntos y eleva tu nivel.
-        </Text>
+        <View style={styles.bannerText}>
+          <Text style={styles.bannerTitle} accessibilityRole="header">
+            Tu Ruta de Lectura
+          </Text>
+          <Text style={styles.bannerSubtitle}>
+            Elige una lectura y responde cuando quieras.
+          </Text>
+        </View>
+        {showMargo && (
+          <View style={styles.margoColumn}>
+            <Margo pose="curioso" size={32} />
+          </View>
+        )}
       </View>
 
       <SyncStatusBanner />
 
       <View style={styles.filterContainer}>
-        <Text style={styles.filterSectionTitle}>Nivel de Comprensión Lector</Text>
+        <Text style={styles.filterSectionTitle}>Tipo de comprensión</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -150,13 +175,13 @@ export function LearningMapScreen({ navigation }: Props) {
                 style={[styles.filterChip, isActive && styles.filterChipActive]}
                 onPress={() => setFilter(item.key)}
               >
-                <Text
-                  style={styles.filterChipIcon}
-                  importantForAccessibility="no"
-                  accessibilityElementsHidden
-                >
-                  {item.icon}
-                </Text>
+                {item.key !== 'ALL' && (
+                  <LevelIcon
+                    level={item.key}
+                    size={20}
+                    color={isActive ? colors.textOnBrand : iconColor[item.key]}
+                  />
+                )}
                 <Text style={[styles.filterChipText, isActive && styles.filterChipTextActive]}>
                   {item.label}
                 </Text>
@@ -201,16 +226,15 @@ export function LearningMapScreen({ navigation }: Props) {
           }
           ListEmptyComponent={
             <EmptyState
-              emoji="📖"
               title={
                 filter === 'ALL'
                   ? 'Todavía no hay lecturas publicadas'
-                  : `No hay lecturas de ${activeFilterLabel.toLowerCase()}`
+                  : `Todavía no hay lecturas de nivel ${activeFilterLabel}`
               }
               message={
                 filter === 'ALL'
-                  ? 'Tu docente aún no ha publicado lecturas. Vuelve a intentarlo más tarde.'
-                  : 'Prueba con otro nivel de comprensión para seguir tu camino de aprendizaje.'
+                  ? 'Cuando haya lecturas publicadas aparecerán aquí. Vuelve a intentarlo más tarde.'
+                  : 'Prueba con otro tipo de comprensión o vuelve a ver todas las lecturas.'
               }
               action={
                 filter === 'ALL'
@@ -231,22 +255,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgApp,
   },
   bannerCard: {
-    backgroundColor: colors.brandPrimary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.bgSurface,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  bannerText: {
+    flex: 1,
     gap: spacing.xs,
   },
+  margoColumn: {
+    alignItems: 'center',
+  },
   bannerTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: colors.textOnBrand,
-    letterSpacing: -0.4,
+    ...typography.screenTitle,
+    color: colors.brandPrimary,
   },
   bannerSubtitle: {
-    fontSize: 14,
-    color: colors.textOnBrandMuted,
-    lineHeight: 20,
-    fontWeight: '500',
+    ...typography.small,
+    color: colors.textSecondary,
   },
   filterContainer: {
     paddingVertical: spacing.md,
@@ -255,13 +286,10 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   filterSectionTitle: {
-    fontSize: 12,
-    fontWeight: '800',
+    ...typography.levelLabel,
     color: colors.textMuted,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
   },
   filtersScrollContent: {
     paddingHorizontal: spacing.lg,
@@ -276,19 +304,16 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     backgroundColor: colors.bgSunken,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     gap: spacing.xs + 2,
   },
   filterChipActive: {
     backgroundColor: colors.brandPrimary,
     borderColor: colors.brandHover,
   },
-  filterChipIcon: {
-    fontSize: 14,
-  },
   filterChipText: {
-    fontSize: 14,
-    fontWeight: '700',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.textSecondary,
   },
   filterChipTextActive: {

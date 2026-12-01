@@ -1,11 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { borderRadius, colors, spacing } from '../theme/colors';
+import { borderRadius, colors, fonts, spacing, typography } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
+import { progressionLabel, progressionStep } from './Badge';
 
 /**
- * Cabecera gamificada de las pestañas.
+ * Cabecera de las pestañas: quién está leyendo, en qué tramo va y sus totales.
  *
  * Es informativa, no navegable: el perfil tiene su propia pestaña. Antes era un
  * botón que saltaba a Perfil y, si el estudiante lo tocaba durante un cuestionario,
@@ -14,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 export function Header() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const level = user?.currentLevel ?? 'BEGINNER';
 
   const initials = user
     ? user.name
@@ -36,7 +38,7 @@ export function Header() {
             {user?.name ?? 'Estudiante'}
           </Text>
           <Text style={styles.userLevel} numberOfLines={1}>
-            Nivel {user?.currentLevel ?? 'Principiante'}
+            {`Tramo ${progressionStep(level)} de 5 · ${progressionLabel(level)}`}
           </Text>
         </View>
       </View>
@@ -47,11 +49,11 @@ export function Header() {
           accessibilityLabel={`${user?.totalPoints ?? 0} puntos acumulados`}
           style={[styles.statChip, styles.pointsChip]}
         >
-          <Text style={styles.statIcon} importantForAccessibility="no" accessibilityElementsHidden>
-            🪙
-          </Text>
           <Text style={styles.pointsText} numberOfLines={1}>
             {user?.totalPoints ?? 0}
+          </Text>
+          <Text style={styles.statCaption} numberOfLines={1}>
+            puntos
           </Text>
         </View>
 
@@ -60,11 +62,11 @@ export function Header() {
           accessibilityLabel={`Racha de ${user?.streak ?? 0} días de lectura`}
           style={[styles.statChip, styles.streakChip]}
         >
-          <Text style={styles.statIcon} importantForAccessibility="no" accessibilityElementsHidden>
-            🔥
-          </Text>
           <Text style={styles.streakText} numberOfLines={1}>
             {user?.streak ?? 0}
+          </Text>
+          <Text style={styles.statCaption} numberOfLines={1}>
+            {user?.streak === 1 ? 'día' : 'días'}
           </Text>
         </View>
       </View>
@@ -104,19 +106,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.textOnBrand,
-    fontWeight: '800',
-    fontSize: 15,
   },
   userName: {
-    fontSize: 15,
-    fontWeight: '700',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.textPrimary,
   },
   userLevel: {
-    fontSize: 12,
+    ...typography.levelLabel,
+    fontFamily: fonts.text,
     color: colors.textMuted,
-    fontWeight: '500',
   },
   statsRow: {
     flexDirection: 'row',
@@ -135,19 +137,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.goldBg,
   },
   pointsText: {
-    fontSize: 14,
-    fontWeight: '800',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.goldFg,
   },
   streakChip: {
     backgroundColor: colors.streakBg,
   },
   streakText: {
-    fontSize: 14,
-    fontWeight: '800',
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.streakFg,
   },
-  statIcon: {
-    fontSize: 14,
+  statCaption: {
+    ...typography.levelLabel,
+    fontFamily: fonts.text,
+    color: colors.textSecondary,
   },
 });

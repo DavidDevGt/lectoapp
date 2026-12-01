@@ -2,44 +2,50 @@ import React, { useCallback, useEffect } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import { borderRadius, colors, layout, shadows, spacing } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  layout,
+  shadows,
+  spacing,
+  typography,
+} from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../api/client';
 import { ApiError } from '../api/errors';
 import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { Badge } from '../components/Badge';
+import { LevelIcon } from '../components/icons/LevelIcon';
 import { Button } from '../components/ui/Button';
 import { ErrorState, LoadingState } from '../components/ui/ScreenState';
 import { ComprehensionLevel, LevelBreakdown } from '../types/api';
 
+/** Etiqueta y glosa de la estrategia de marca (3.6): el nivel nombra una forma de leer, no un rango de la persona. */
 const COMPREHENSION_SECTIONS: {
   key: ComprehensionLevel;
   name: string;
   description: string;
   color: string;
-  textColor: string;
 }[] = [
   {
     key: 'LITERAL',
-    name: 'Comprensión Literal',
-    description: 'Identificación directa de hechos en el texto',
+    name: 'Literal',
+    description: 'Lo que dice el texto',
     color: colors.literalSolid,
-    textColor: colors.literalFg,
   },
   {
     key: 'INFERENTIAL',
-    name: 'Comprensión Inferencial',
-    description: 'Deducción de significados implícitos',
+    name: 'Inferencial',
+    description: 'Lo que el texto deja entender',
     color: colors.inferentialSolid,
-    textColor: colors.inferentialFg,
   },
   {
     key: 'CRITICAL',
-    name: 'Comprensión Crítica',
-    description: 'Evaluación y opinión propia fundamentada',
+    name: 'Crítico',
+    description: 'Lo que tú piensas del texto',
     color: colors.criticalSolid,
-    textColor: colors.criticalFg,
   },
 ];
 
@@ -175,7 +181,7 @@ export function ProfileScreen() {
         </View>
 
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Tus logros
+          Tu avance
         </Text>
 
         <View style={styles.statsGrid}>
@@ -184,9 +190,6 @@ export function ProfileScreen() {
             accessible
             accessibilityLabel={`${progress.totalPoints} puntos totales`}
           >
-            <Text style={styles.statEmoji} importantForAccessibility="no" accessibilityElementsHidden>
-              🪙
-            </Text>
             <Text style={[styles.statValue, { color: colors.goldFg }]}>{progress.totalPoints}</Text>
             <Text style={styles.statLabel}>Puntos totales</Text>
           </View>
@@ -199,9 +202,6 @@ export function ProfileScreen() {
             accessible
             accessibilityLabel={`Racha de lectura: ${progress.streak} días`}
           >
-            <Text style={styles.statEmoji} importantForAccessibility="no" accessibilityElementsHidden>
-              🔥
-            </Text>
             <Text style={[styles.statValue, { color: colors.streakFg }]}>
               {progress.streak} {progress.streak === 1 ? 'día' : 'días'}
             </Text>
@@ -210,7 +210,7 @@ export function ProfileScreen() {
         </View>
 
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          Niveles de comprensión lectora
+          Niveles de comprensión
         </Text>
 
         <View style={styles.pedagogyCard}>
@@ -221,7 +221,6 @@ export function ProfileScreen() {
               percentage: 0,
             };
             const hasContent = breakdown.total > 0;
-            const percentage = Math.round(breakdown.percentage);
 
             return (
               <View
@@ -230,18 +229,16 @@ export function ProfileScreen() {
                 accessible
                 accessibilityLabel={
                   hasContent
-                    ? `${section.name}: ${breakdown.completed} de ${breakdown.total} lecturas completadas, ${percentage} por ciento`
+                    ? `${section.name}: ${breakdown.completed} de ${breakdown.total} lecturas completadas`
                     : `${section.name}: todavía no hay lecturas de este nivel`
                 }
               >
                 <View style={styles.pedagogyRow}>
+                  <LevelIcon level={section.key} size={28} color={section.color} />
                   <View style={styles.pedagogyMeta}>
                     <Text style={styles.pedagogyName}>{section.name}</Text>
                     <Text style={styles.pedagogySub}>{section.description}</Text>
                   </View>
-                  <Text style={[styles.pedagogyScore, { color: section.textColor }]}>
-                    {hasContent ? `${percentage}%` : '—'}
-                  </Text>
                 </View>
 
                 {hasContent ? (
@@ -250,12 +247,15 @@ export function ProfileScreen() {
                       <View
                         style={[
                           styles.barFill,
-                          { width: `${percentage}%`, backgroundColor: section.color },
+                          {
+                            width: `${Math.min(100, Math.max(0, Math.round(breakdown.percentage)))}%`,
+                            backgroundColor: colors.progressFill,
+                          },
                         ]}
                       />
                     </View>
                     <Text style={styles.pedagogyCount}>
-                      {breakdown.completed} de {breakdown.total} lecturas
+                      {breakdown.completed} de {breakdown.total} lecturas completadas
                     </Text>
                   </>
                 ) : (
@@ -313,23 +313,19 @@ const styles = StyleSheet.create({
     ...shadows.sm,
   },
   avatarText: {
+    ...typography.screenTitle,
     color: colors.textOnBrand,
-    fontSize: 28,
-    fontWeight: '900',
   },
   name: {
-    fontSize: 22,
-    fontWeight: '900',
+    ...typography.sectionTitle,
     color: colors.textPrimary,
     marginBottom: 2,
-    letterSpacing: -0.4,
     textAlign: 'center',
   },
   email: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
     marginBottom: spacing.md,
-    fontWeight: '500',
     textAlign: 'center',
   },
   badgeRow: {
@@ -352,13 +348,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs + 2,
   },
   levelProgressTitle: {
-    fontSize: 13,
-    fontWeight: '700',
+    ...typography.levelLabel,
     color: colors.textSecondary,
   },
   levelProgressValue: {
-    fontSize: 13,
-    fontWeight: '800',
+    ...typography.levelLabel,
     color: colors.brandPrimary,
   },
   levelBarBg: {
@@ -373,13 +367,10 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.textMuted,
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
     marginBottom: spacing.md,
     paddingLeft: spacing.xs,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -394,18 +385,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     ...shadows.sm,
   },
-  statEmoji: {
-    fontSize: 28,
-    marginBottom: spacing.xs,
-  },
   statValue: {
+    fontFamily: fonts.textBold,
     fontSize: 24,
-    fontWeight: '900',
+    lineHeight: 30,
     textAlign: 'center',
   },
   statLabel: {
-    fontSize: 13,
-    fontWeight: '700',
+    ...typography.levelLabel,
     color: colors.textSecondary,
     marginTop: 2,
     textAlign: 'center',
@@ -425,27 +412,20 @@ const styles = StyleSheet.create({
   },
   pedagogyRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.md,
   },
   pedagogyMeta: {
     flex: 1,
   },
   pedagogyName: {
-    fontSize: 15,
-    fontWeight: '800',
+    ...typography.option,
+    fontFamily: fonts.textBold,
     color: colors.textPrimary,
   },
   pedagogySub: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.textMuted,
-    lineHeight: 18,
-    marginTop: 2,
-  },
-  pedagogyScore: {
-    fontSize: 17,
-    fontWeight: '900',
   },
   barBg: {
     height: 8,
@@ -458,8 +438,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
   },
   pedagogyCount: {
-    fontSize: 12,
-    color: colors.textMuted,
-    fontWeight: '600',
+    ...typography.small,
+    color: colors.textSecondary,
   },
 });

@@ -2,8 +2,8 @@ import React from 'react';
 import { NavigationContainer, DefaultTheme, LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors, fonts } from '../theme/colors';
+import { UiIcon, type UiIconName } from '../components/icons/UiIcon';
 import { useAuth } from '../context/AuthContext';
 import { Header } from '../components/Header';
 import { LoginScreen } from '../screens/LoginScreen';
@@ -44,13 +44,9 @@ const linking: LinkingOptions<RootStackParamList> = {
   },
 };
 
-/** Los emoji de las pestañas son decorativos: la etiqueta ya nombra el destino. */
-function TabIcon({ emoji }: { emoji: string }) {
-  return (
-    <Text style={styles.tabIcon} importantForAccessibility="no" accessibilityElementsHidden>
-      {emoji}
-    </Text>
-  );
+/** Icono decorativo de pestaña: la etiqueta ya nombra el destino. */
+function TabIcon({ name, color }: { name: UiIconName; color: string }) {
+  return <UiIcon name={name} size={22} color={color} />;
 }
 
 function TabsNavigator() {
@@ -63,7 +59,7 @@ function TabsNavigator() {
         tabBarActiveTintColor: colors.brandPrimary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.bgSurface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarLabelStyle: { fontFamily: fonts.textBold, fontSize: 12 },
       }}
     >
       <Tab.Screen
@@ -72,7 +68,7 @@ function TabsNavigator() {
         options={{
           tabBarLabel: 'Ruta',
           tabBarAccessibilityLabel: 'Ruta de lectura',
-          tabBarIcon: () => <TabIcon emoji="🗺️" />,
+          tabBarIcon: ({ color }) => <TabIcon name="map" color={color} />,
         }}
       />
       <Tab.Screen
@@ -81,7 +77,7 @@ function TabsNavigator() {
         options={{
           tabBarLabel: 'Mi Perfil',
           tabBarAccessibilityLabel: 'Mi perfil y logros',
-          tabBarIcon: () => <TabIcon emoji="👤" />,
+          tabBarIcon: ({ color }) => <TabIcon name="person" color={color} />,
         }}
       />
     </Tab.Navigator>
@@ -140,8 +136,3 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabIcon: {
-    fontSize: 20,
-  },
-});

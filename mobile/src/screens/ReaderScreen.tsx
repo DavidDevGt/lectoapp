@@ -2,11 +2,22 @@ import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { borderRadius, colors, layout, shadows, spacing, touchTarget } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  layout,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+} from '../theme/colors';
 import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/ui/Button';
+import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
+import { UiIcon } from '../components/icons/UiIcon';
 import { ErrorState, LoadingState } from '../components/ui/ScreenState';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -108,9 +119,12 @@ export function ReaderScreen({ route, navigation }: Props) {
     <View style={styles.container}>
       <ScrollView style={styles.scrollArea} contentContainerStyle={styles.scrollContent}>
         <View style={styles.column}>
-          <Text style={styles.title} accessibilityRole="header">
-            {reading.title}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title} accessibilityRole="header">
+              {reading.title}
+            </Text>
+            {shouldShowMargo(undefined) && <Margo pose="lee" size={30} />}
+          </View>
 
           <View style={styles.metaBar}>
             <Badge type="comprehension" level={reading.comprehensionLevel} />
@@ -119,13 +133,7 @@ export function ReaderScreen({ route, navigation }: Props) {
               accessible
               accessibilityLabel={`${reading.estimatedTimeMin} minutos de lectura`}
             >
-              <Text
-                style={styles.metaIcon}
-                importantForAccessibility="no"
-                accessibilityElementsHidden
-              >
-                ⏱️
-              </Text>
+              <UiIcon name="clock" size={14} color={colors.textSecondary} />
               <Text style={styles.metaText}>{reading.estimatedTimeMin} min</Text>
             </View>
             {hasQuiz && (
@@ -134,13 +142,7 @@ export function ReaderScreen({ route, navigation }: Props) {
                 accessible
                 accessibilityLabel={`${questionsCount} preguntas en el cuestionario`}
               >
-                <Text
-                  style={styles.metaIcon}
-                  importantForAccessibility="no"
-                  accessibilityElementsHidden
-                >
-                  📝
-                </Text>
+                <UiIcon name="questions" size={14} color={colors.textSecondary} />
                 <Text style={styles.metaText}>{questionsCount} preguntas</Text>
               </View>
             )}
@@ -154,7 +156,10 @@ export function ReaderScreen({ route, navigation }: Props) {
                 key={`${index}-${paragraph.slice(0, 12)}`}
                 style={[
                   styles.paragraph,
-                  { fontSize: 17 * step.multiplier, lineHeight: 28 * step.multiplier },
+                  {
+                    fontSize: typography.body.fontSize * step.multiplier,
+                    lineHeight: typography.body.lineHeight * step.multiplier,
+                  },
                 ]}
               >
                 {paragraph}
@@ -177,9 +182,7 @@ export function ReaderScreen({ route, navigation }: Props) {
             style={styles.bottomAction}
           />
         ) : (
-          <Text style={styles.noQuizNotice}>
-            Esta lectura todavía no tiene cuestionario disponible.
-          </Text>
+          <MarginNote>Esta lectura todavía no tiene cuestionario disponible.</MarginNote>
         )}
       </View>
     </View>
@@ -207,13 +210,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   fontBtnText: {
+    fontFamily: fonts.textBold,
     fontSize: 14,
-    fontWeight: '800',
     color: colors.brandPrimary,
   },
   fontBtnTextLarge: {
+    fontFamily: fonts.textBold,
     fontSize: 18,
-    fontWeight: '800',
     color: colors.brandPrimary,
   },
   fontBtnTextDisabled: {
@@ -231,13 +234,16 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxReadingWidth,
   },
-  title: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: colors.textPrimary,
-    lineHeight: 34,
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     marginBottom: spacing.md,
-    letterSpacing: -0.5,
+  },
+  title: {
+    ...typography.screenTitle,
+    flex: 1,
+    color: colors.textPrimary,
   },
   metaBar: {
     flexDirection: 'row',
@@ -255,13 +261,9 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     gap: spacing.xs,
   },
-  metaIcon: {
-    fontSize: 12,
-  },
   metaText: {
-    fontSize: 13,
+    ...typography.levelLabel,
     color: colors.textSecondary,
-    fontWeight: '700',
   },
   divider: {
     height: 1,
@@ -270,10 +272,14 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     gap: spacing.xl,
+    // Línea de margen decorativa: no transmite información.
+    borderLeftWidth: 2,
+    borderLeftColor: colors.border,
+    paddingLeft: spacing.md,
   },
   paragraph: {
+    ...typography.body,
     color: colors.textPrimary,
-    letterSpacing: 0.1,
   },
   bottomBar: {
     padding: spacing.lg,
@@ -286,12 +292,5 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxReadingWidth,
     alignSelf: 'center',
-  },
-  noQuizNotice: {
-    fontSize: 14,
-    color: colors.textMuted,
-    textAlign: 'center',
-    fontWeight: '600',
-    paddingVertical: spacing.sm,
   },
 });

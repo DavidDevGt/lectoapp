@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { borderRadius, colors, layout, spacing } from '../theme/colors';
+import { borderRadius, colors, layout, spacing, typography } from '../theme/colors';
 import { Button } from './ui/Button';
 
 interface Props {
@@ -38,9 +38,6 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return (
       <View style={styles.container}>
         <View style={styles.card}>
-          <Text style={styles.emoji} importantForAccessibility="no" accessibilityElementsHidden>
-            🛠️
-          </Text>
           <Text style={styles.title} accessibilityRole="header">
             La app tuvo un problema
           </Text>
@@ -74,19 +71,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.xxl,
   },
-  emoji: {
-    fontSize: 44,
-    marginBottom: spacing.md,
-  },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
+    ...typography.sectionTitle,
     color: colors.textPrimary,
     textAlign: 'center',
   },
   message: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.feedback,
     color: colors.textMuted,
     textAlign: 'center',
     marginTop: spacing.sm,

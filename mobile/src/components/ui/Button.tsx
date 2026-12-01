@@ -8,7 +8,15 @@ import {
   ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { borderRadius, colors, shadows, spacing, touchTarget } from '../../theme/colors';
+import {
+  borderRadius,
+  colors,
+  fonts,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+} from '../../theme/colors';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -128,9 +136,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '800',
+    ...typography.option,
+    fontFamily: fonts.textBold,
     textAlign: 'center',
-    letterSpacing: -0.2,
   },
 });

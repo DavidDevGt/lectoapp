@@ -13,10 +13,21 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { borderRadius, colors, layout, shadows, spacing, touchTarget } from '../theme/colors';
+import {
+  borderRadius,
+  colors,
+  layout,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+  fonts,
+} from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, toUserMessage } from '../api/errors';
 import { Button } from '../components/ui/Button';
+import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
+import { UiIcon } from '../components/icons/UiIcon';
 import type { RootStackParamList } from '../navigation/types';
 
 /** Credenciales de prueba: solo existen en builds de desarrollo. */
@@ -32,6 +43,8 @@ export function LoginScreen({ navigation }: Props) {
   const { login, isLoggingIn } = useAuth();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInput>(null);
+  // Aún no hay sesión, así que no se conoce el grado: Margo aparece por defecto.
+  const showMargo = shouldShowMargo(undefined);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -98,30 +111,30 @@ export function LoginScreen({ navigation }: Props) {
               <Text style={styles.heroTitle} accessibilityRole="header">
                 LectoApp
               </Text>
-              <Text style={styles.heroSubtitle}>
-                Comprensión Lectora Gamificada para Guatemala
-              </Text>
+              <Text style={styles.heroSubtitle}>Lee con lápiz.</Text>
             </View>
 
             <View style={styles.cardContainer}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle} accessibilityRole="header">
-                  ¡Bienvenido a tu Aventura!
+                  Hola. Vamos a leer.
                 </Text>
                 <Text style={styles.cardSubtitle}>
-                  Ingresa con tu cuenta de estudiante para continuar tu ruta
+                  Ingresa con tu cuenta de estudiante para retomar donde quedaste.
                 </Text>
+                {showMargo && (
+                  <View style={styles.margoRow}>
+                    <Margo pose="curioso" size={36} />
+                    <View style={styles.margoNote}>
+                      <MarginNote>Yo te dejo notas en el margen.</MarginNote>
+                    </View>
+                  </View>
+                )}
               </View>
 
               {Boolean(errorMessage) && (
                 <View style={styles.errorBanner} accessibilityRole="alert" accessible>
-                  <Text
-                    style={styles.errorIcon}
-                    importantForAccessibility="no"
-                    accessibilityElementsHidden
-                  >
-                    ⚠️
-                  </Text>
+                  <UiIcon name="warning" size={20} color={colors.pendingFg} />
                   <Text style={styles.errorText}>{errorMessage}</Text>
                 </View>
               )}
@@ -203,13 +216,11 @@ export function LoginScreen({ navigation }: Props) {
                       showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
                     }
                   >
-                    <Text
-                      style={styles.eyeIcon}
-                      importantForAccessibility="no"
-                      accessibilityElementsHidden
-                    >
-                      {showPassword ? '🙈' : '👁️'}
-                    </Text>
+                    <UiIcon
+                      name={showPassword ? 'eyeOff' : 'eye'}
+                      size={22}
+                      color={colors.textSecondary}
+                    />
                   </Pressable>
                 </View>
               </View>
@@ -243,8 +254,7 @@ export function LoginScreen({ navigation }: Props) {
             </View>
 
             <Text style={styles.footerText}>
-              Aprende, acumula puntos y mejora tu comprensión lectora con las mejores lecturas
-              de Guatemala.
+              Lee sin internet, responde sin prisa y vuelve a intentarlo cuando quieras.
             </Text>
 
             <View style={styles.registerLinkRow}>
@@ -307,16 +317,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   heroTitle: {
-    fontSize: 32,
-    fontWeight: '900',
+    ...typography.screenTitle,
     color: colors.brandPrimary,
-    letterSpacing: -0.8,
     textAlign: 'center',
   },
   heroSubtitle: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textSecondary,
-    fontWeight: '600',
     marginTop: spacing.xs,
     textAlign: 'center',
   },
@@ -332,43 +339,45 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   cardTitle: {
-    fontSize: 22,
-    fontWeight: '800',
+    ...typography.sectionTitle,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   cardSubtitle: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
-    lineHeight: 20,
+  },
+  margoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  margoNote: {
+    flex: 1,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: colors.dangerBg,
+    backgroundColor: colors.pendingBg,
     padding: spacing.md,
     borderRadius: borderRadius.md,
     marginBottom: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.dangerSolid,
-  },
-  errorIcon: {
-    fontSize: 16,
+    borderColor: colors.pendingFg,
   },
   errorText: {
+    ...typography.small,
     flex: 1,
-    color: colors.dangerFg,
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '700',
+    color: colors.pendingFg,
   },
   inputGroup: {
     marginBottom: spacing.lg,
   },
   inputLabel: {
+    ...typography.levelLabel,
     fontSize: 14,
-    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.xs + 2,
   },
@@ -377,7 +386,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.bgSunken,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
     minHeight: touchTarget.comfortable,
@@ -389,15 +398,11 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     paddingVertical: spacing.md,
-    fontSize: 16,
+    ...typography.option,
     color: colors.textPrimary,
-    fontWeight: '500',
   },
   eyeToggle: {
     padding: spacing.sm,
-  },
-  eyeIcon: {
-    fontSize: 18,
   },
   submitButton: {
     marginTop: spacing.sm,
@@ -409,11 +414,8 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   demoTitle: {
-    fontSize: 12,
-    fontWeight: '800',
+    ...typography.levelLabel,
     color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: spacing.sm,
   },
   demoRow: {
@@ -425,10 +427,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   footerText: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.textMuted,
     textAlign: 'center',
-    lineHeight: 19,
     marginTop: spacing.xxl,
     paddingHorizontal: spacing.md,
   },
@@ -439,13 +440,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   registerLinkText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.textMuted,
-    fontWeight: '500',
   },
   registerLinkAction: {
-    fontSize: 14,
+    ...typography.small,
+    fontFamily: fonts.textBold,
     color: colors.brandPrimary,
-    fontWeight: '700',
   },
 });

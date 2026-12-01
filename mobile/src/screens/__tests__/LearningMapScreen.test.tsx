@@ -1,5 +1,7 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { fonts } from '../../theme/colors';
 import { buildReadingListItem } from '../../test/fixtures';
 
 // Mocks de dependencias
@@ -107,5 +109,44 @@ describe('LearningMapScreen', () => {
     await waitFor(() => getByLabelText(/El quetzal y la montaña/));
     fireEvent.press(getByLabelText(/El quetzal y la montaña/));
     expect(mockNavigate).toHaveBeenCalledWith('Reader', { readingId: 'reading-1' });
+  });
+
+  it('ofrece los tres tipos de comprensión como pestañas con nombre de texto', async () => {
+    mockGetReadings.mockResolvedValue(makePaginated());
+    const { getByRole } = render(<LearningMapScreen navigation={navigation} route={route} />);
+    for (const name of ['Todas', 'Literal', 'Inferencial', 'Crítico']) {
+      expect(getByRole('tab', { name })).toBeTruthy();
+    }
+    await waitFor(() => expect(mockGetReadings).toHaveBeenCalled());
+  });
+
+  it('filtra por nivel al elegir una pestaña', async () => {
+    mockGetReadings.mockResolvedValue(makePaginated());
+    const { getByRole } = render(<LearningMapScreen navigation={navigation} route={route} />);
+    await waitFor(() => expect(mockGetReadings).toHaveBeenCalledTimes(1));
+    fireEvent.press(getByRole('tab', { name: 'Inferencial' }));
+    await waitFor(() =>
+      expect(mockGetReadings).toHaveBeenLastCalledWith(
+        expect.objectContaining({ comprehensionLevel: 'INFERENTIAL' }),
+      ),
+    );
+  });
+
+  it('titula la pantalla con la tipografía de títulos, sin negrita', async () => {
+    mockGetReadings.mockResolvedValue(makePaginated());
+    const { getByRole } = render(<LearningMapScreen navigation={navigation} route={route} />);
+    const style = StyleSheet.flatten(getByRole('header', { name: 'Tu Ruta de Lectura' }).props.style);
+    expect(style.fontFamily).toBe(fonts.display);
+    expect(style.fontWeight).toBeUndefined();
+    await waitFor(() => expect(mockGetReadings).toHaveBeenCalled());
+  });
+
+  it('no habla de puntos ni de retos en la cabecera ni en el estado vacío', async () => {
+    mockGetReadings.mockResolvedValue(makePaginated([]));
+    const { findByText, queryByText } = render(
+      <LearningMapScreen navigation={navigation} route={route} />,
+    );
+    await findByText('Todavía no hay lecturas publicadas');
+    expect(queryByText(/puntos|reto|docente/i)).toBeNull();
   });
 });

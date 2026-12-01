@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ApiError, toUserMessage } from '../../api/errors';
-import { borderRadius, colors, layout, shadows, spacing } from '../../theme/colors';
+import { borderRadius, colors, layout, shadows, spacing, typography } from '../../theme/colors';
 import { Button } from './Button';
+import { Margo } from '../Margo';
+import { UiIcon } from '../icons/UiIcon';
 
 interface LoadingProps {
   /** Qué se está cargando, en palabras del usuario: "tus lecturas", "la lectura". */
@@ -41,9 +43,13 @@ export function ErrorState({ error, onRetry, secondaryAction }: ErrorStateProps)
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.emoji} importantForAccessibility="no" accessibilityElementsHidden>
-          {isOffline ? '📡' : '⚠️'}
-        </Text>
+        <View style={styles.illustration}>
+          {isOffline ? (
+            <Margo pose="descansa" size={44} />
+          ) : (
+            <UiIcon name="warning" size={40} color={colors.pendingFg} />
+          )}
+        </View>
         <Text style={styles.title} accessibilityRole="header">
           {isOffline ? 'Sin conexión' : 'Algo salió mal'}
         </Text>
@@ -67,19 +73,18 @@ export function ErrorState({ error, onRetry, secondaryAction }: ErrorStateProps)
 }
 
 interface EmptyStateProps {
-  emoji: string;
   title: string;
   message: string;
   action?: { label: string; onPress: () => void };
 }
 
-export function EmptyState({ emoji, title, message, action }: EmptyStateProps) {
+export function EmptyState({ title, message, action }: EmptyStateProps) {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.emoji} importantForAccessibility="no" accessibilityElementsHidden>
-          {emoji}
-        </Text>
+        <View style={styles.illustration}>
+          <Margo pose="descansa" size={44} />
+        </View>
         <Text style={styles.title} accessibilityRole="header">
           {title}
         </Text>
@@ -112,24 +117,20 @@ const styles = StyleSheet.create({
     padding: spacing.xxl,
     ...shadows.sm,
   },
-  emoji: {
-    fontSize: 44,
+  illustration: {
     marginBottom: spacing.md,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
+    ...typography.sectionTitle,
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.xs + 2,
   },
   message: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.feedback,
     color: colors.textMuted,
     textAlign: 'center',
     marginTop: spacing.sm,
-    fontWeight: '500',
   },
   actions: {
     width: '100%',

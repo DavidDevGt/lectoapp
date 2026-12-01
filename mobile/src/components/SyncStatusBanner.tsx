@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { borderRadius, colors, spacing } from '../theme/colors';
+import { borderRadius, colors, spacing, typography } from '../theme/colors';
 import { useSync } from '../offline/SyncContext';
 
 /**
@@ -42,9 +42,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.syncBannerBg,
   },
   text: {
+    ...typography.small,
     color: colors.textOnBrand,
-    fontSize: 14,
-    fontWeight: '600',
     textAlign: 'center',
   },
 });
