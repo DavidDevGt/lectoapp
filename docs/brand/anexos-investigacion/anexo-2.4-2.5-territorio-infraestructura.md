@@ -197,7 +197,7 @@ Se separan hechos, interpretación y recomendación.
 9. **Qué suposiciones de conectividad son seguras:** (a) hay cobertura móvil en la mayor parte del país, pero no hay plan de datos garantizado; (b) no hay wifi en la escuela ni en el hogar rural típico; (c) el dispositivo puede apagarse sin aviso. **No son seguras:** conexión estable al leer, subida de imágenes, streaming, y notificaciones en tiempo real.
 10. **No afirmar en marca** que "las escuelas rurales carecen de libros" o que comunidades concretas no tienen escuela: no hay evidencia verificada (H9, V1-V5).
 
-**Contraste con PRD.md (§6, §8, §10):**
+**Contraste con docs/PRD.md (§6, §8, §10):**
 - NFR "< 2 s en 3G": **no contradicho; es razonable pero insuficiente como único supuesto.** Los datos indican que muchos usuarios estarán sin datos o sin señal; el requisito crítico es el funcionamiento offline, que ya está en el PRD (Offline: lectura y quiz disponibles sin conexión). Conviene añadir un NFR de "cero bloqueos sin red" y de sincronización tolerante.
 - APK < 30 MB: **compatible**, no hay datos que lo contradigan; es prudente dada la escasez de datos móviles, pero no hay en este borrador cifra de espacio libre de los teléfonos.
 - RAM mínima 2 GB y pantallas 5": **no confirmado ni refutado.** Ninguna fuente aquí mide el parque de teléfonos de estudiantes; la afirmación de dispositivos de gama baja es una suposición razonable que habría que validar con la Encuesta (ENCOVI/ENEI, INE) o con pruebas en campo con Giovanni.

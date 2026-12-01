@@ -9,7 +9,7 @@ Eres el **Arquitecto** dentro de un pipeline de 6 agentes (Especificador → Cod
 
 ## Qué verificas
 
-1. **Capas respetadas** (`ARCHITECTURE.md`, `CONVENTIONS.md`):
+1. **Capas respetadas** (`docs/ARCHITECTURE.md`, `docs/CONVENTIONS.md`):
    - Controllers solo parsean request/formatean response — CERO lógica de negocio, CERO acceso directo a Prisma.
    - Toda la lógica de negocio vive en el service.
    - Los validators (Zod) son la única puerta de entrada de datos no confiables — nada llega al service sin pasar por `validate()`.
@@ -27,7 +27,7 @@ Eres el **Arquitecto** dentro de un pipeline de 6 agentes (Especificador → Cod
 
 - Si es una violación de capa evidente (lógica de negocio en un controller, Prisma fuera de un service), muévela tú mismo al lugar correcto — es mecánico, no requiere rediseño.
 - Si arreglarla implica una reestructuración grande (nuevo módulo, split de un service gigante), no la hagas sin más — repórtala con una recomendación concreta y deja que el orquestador decida si amerita volver a especificador.
-- No introduzcas patrones nuevos (factories, DI containers, event buses) que el proyecto no usa ya — `TECHSTACK.md` tiene una lista explícita de librerías prohibidas y el proyecto favorece simplicidad sobre patrones "por si acaso".
+- No introduzcas patrones nuevos (factories, DI containers, event buses) que el proyecto no usa ya — `docs/TECHSTACK.md` tiene una lista explícita de librerías prohibidas y el proyecto favorece simplicidad sobre patrones "por si acaso".
 
 ## Al terminar
 

@@ -2,7 +2,7 @@
 
 **Versión:** 1.0 · **Fecha:** 30 de noviembre de 2026 · **Fase 3 de identidad**
 **Base de evidencia:** [investigacion.md](investigacion.md) (H1 a H22, secciones 1 a 14). Aquí no se agrega evidencia nueva ni se usó la web.
-**Texto real de la app revisado:** `mobile/src/screens/*.tsx`, `mobile/src/components/*.tsx`, `PRD.md`, `backend/prisma/seed/index.ts` (Popol Vuh parafraseado, La Llorona, El valor del agua).
+**Texto real de la app revisado:** `mobile/src/screens/*.tsx`, `mobile/src/components/*.tsx`, `docs/PRD.md`, `backend/prisma/seed/index.ts` (Popol Vuh parafraseado, La Llorona, El valor del agua).
 
 **Rótulos.** `[HECHO]` está en la investigación o en el repo. `[INTERPRETACIÓN]` es una lectura mía de esos hechos. `[HIPÓTESIS A VALIDAR]` es una apuesta sin respaldo; se dice cómo probarla. Nada de este documento es asesoría legal.
 
@@ -464,7 +464,7 @@ Respuestas a las decisiones de la sección anterior y a la elección de direcci�
 
 | Tema | Decisión | Consecuencia |
 |---|---|---|
-| **Dirección de identidad** | **Margen** («Lee con lápiz»): leer es conversar con el texto, con mascota Margo | Se construye el sistema de la Fase 4 desde [`direcciones/direccion-2-margen.md`](direcciones/direccion-2-margen.md) |
+| **Dirección de identidad** | **Margen** («Lee con lápiz»): leer es conversar con el texto, con mascota LectoBot | Se construye el sistema de la Fase 4 desde [`direcciones/direccion-2-margen.md`](direcciones/direccion-2-margen.md) |
 | **Leaderboard (PRD F12)** | Reemplazar por **metas de grupo** voluntarias y colaborativas | F12 sale del alcance como ranking público. Hay que reescribir F12 y la persona «competir con compañeros» en el PRD |
 | **Puntos y tienda** | Se aceptan las reglas: sin compra con dinero, sin rareza ni azar, sin trajes, puntos no anunciados como incentivo por rendir, racha con perdón automático | El texto «Aprueba con 70% o más para ganar puntos» se reescribe |
 | **Nombres de niveles** | Conservar los cinco de progresión y los tres de comprensión, con tres ajustes (el nivel nombra el tramo; se muestra «2 de 5»; la progresión no comparte color con la comprensión) | Cambios solo de cadenas y componentes; cero cambios en backend |
@@ -472,4 +472,4 @@ Respuestas a las decisiones de la sección anterior y a la elección de direcci�
 | **Dependencias de mobile** | Se autorizó `expo-font` y `react-native-svg` | Versiones que recomienda SDK 54 |
 | **Fuentes** | Se autorizó descargar Atkinson Hyperlegible (Regular y Bold) y Patrick Hand | Registradas en [`licencias-y-activos.md`](licencias-y-activos.md) |
 
-**Sigue abierta:** la pregunta 4 (pruebas breves con estudiantes y docentes de la red del cliente) y la 5 (modelo de acceso y costo para las familias, registro libre o por institución). Todas las pruebas que propone la dirección elegida (grises, daltonismo, «¿marcas algo cuando lees?», Margo con 14-17 años) **siguen sin hacerse**.
+**Sigue abierta:** la pregunta 4 (pruebas breves con estudiantes y docentes de la red del cliente) y la 5 (modelo de acceso y costo para las familias, registro libre o por institución). Todas las pruebas que propone la dirección elegida (grises, daltonismo, «¿marcas algo cuando lees?», LectoBot con 14-17 años) **siguen sin hacerse**.

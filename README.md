@@ -135,7 +135,7 @@ MoodleClone/
 ├── contracts/              # Single Source of Truth para contratos de API y Tokens
 ├── portfolio/              # Landing page interactiva de presentación para portafolio
 ├── docker-compose.yml      # Orquestación de servicios (API, Admin, Postgres, Ollama)
-└── TASKS.md                # Bitácora detallada de sprints y estado del proyecto
+└── docs/                   # PRD, arquitectura, convenciones, seguridad, TASKS.md (estado del proyecto), API y marca
 ```
 
 ---

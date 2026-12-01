@@ -54,14 +54,14 @@ Una tarea no está terminada sin `pnpm check` en verde en cada paquete tocado.
   Logs: seguir el idioma del archivo que se toca.
 - Leer el archivo completo antes de modificarlo; tocar solo lo que pide la tarea.
 - No instalar dependencias ni cambiar `tsconfig`, `package.json` o `schema.prisma` sin consultarlo.
-  Librerías prohibidas: moment, lodash, axios (backend), jQuery (lista completa en `TECHSTACK.md`).
+  Librerías prohibidas: moment, lodash, axios (backend), jQuery (lista completa en `docs/TECHSTACK.md`).
 - TypeScript estricto: sin `any` en código de producción (se tolera en mocks de test), tipos de
   retorno explícitos en funciones públicas, `interface` para contratos y `type` para uniones.
 - Tokens de diseño: la fuente es `contracts/design-tokens.json`. Nunca editar a mano los archivos `tokens.generated.ts` / `tokens.css`; cambiar la fuente y correr `pnpm tokens:build` en `admin/`. Sin colores literales fuera de la capa de tokens (lo hacen cumplir los tests).
 - Secretos solo en `.env` (nunca versionado; plantillas en `.env.example`).
 - Todo endpoint responde `{ success, data, error, meta? }` con `meta = { page, limit, total, totalPages }`.
   Nunca stack traces en respuestas HTTP.
-- Código nuevo con tests. Al cerrar una tarea, actualizar `TASKS.md` y, si cambió un contrato o
+- Código nuevo con tests. Al cerrar una tarea, actualizar `docs/TASKS.md` y, si cambió un contrato o
   modelo, `docs/api-reference.md` / `docs/data-model.md` y `contracts/api.contract.json`.
 
 ## Dominio
@@ -74,9 +74,9 @@ Una tarea no está terminada sin `pnpm check` en verde en cada paquete tocado.
 
 ## Documentación (leer según la tarea, no todo)
 
-`PRD.md` (qué y por qué) · `ARCHITECTURE.md` (ADRs y riesgos) · `CONVENTIONS.md` (naming y patrones)
-· `TECHSTACK.md` (versiones y librerías prohibidas) · `TASKS.md` (estado actual) ·
-`SEC_IMPLEMENTATION.md` (seguridad) · `docs/api-reference.md` · `docs/data-model.md`.
+`docs/PRD.md` (qué y por qué) · `docs/ARCHITECTURE.md` (ADRs y riesgos) · `docs/CONVENTIONS.md` (naming y patrones)
+· `docs/TECHSTACK.md` (versiones y librerías prohibidas) · `docs/TASKS.md` (estado actual) ·
+`docs/SEC_IMPLEMENTATION.md` (seguridad) · `docs/api-reference.md` · `docs/data-model.md`.
 
 ## Decisiones pendientes (preguntar, no asumir)
 

@@ -140,7 +140,7 @@ Prueba pendiente: escala de grises y simulación de daltonismo (no se ejecutó a
 | Rol | Familia | Licencia | Peso verificado | Fuente de verificación |
 |---|---|---|---|---|
 | Texto (lectura, preguntas, opciones, retroalimentación, etiquetas) | **Atkinson Hyperlegible Next** (variable) | OFL 1.1, sin RFN | 111,9 KB; estática alternativa: Atkinson Hyperlegible Regular/Bold, 53,1 + 54,0 KB | H21 `[HECHO]`, verificado en `google/fonts` |
-| Display (títulos de pantalla, notas de Margo, encabezados de sección) | **Patrick Hand** (una sola grosura, 400) | OFL 1.1, **sin Reserved Font Name** (OFL.txt: «Copyright (c) 2010-2012 Patrick Wagesreiter»; define el término pero no reserva nombre) | `PatrickHand-Regular.ttf`: 214.772 bytes (≈ 209,7 KiB); subsets latin, latin-ext, vietnamese; categoría HANDWRITING | `github.com/google/fonts/ofl/patrickhand` (listado del repo, `OFL.txt` y `METADATA.pb`, consultados hoy con WebFetch) |
+| Display (títulos de pantalla, notas al margen, encabezados de sección) | **Patrick Hand** (una sola grosura, 400) | OFL 1.1, **sin Reserved Font Name** (OFL.txt: «Copyright (c) 2010-2012 Patrick Wagesreiter»; define el término pero no reserva nombre) | `PatrickHand-Regular.ttf`: 214.772 bytes (≈ 209,7 KiB); subsets latin, latin-ext, vietnamese; categoría HANDWRITING | `github.com/google/fonts/ofl/patrickhand` (listado del repo, `OFL.txt` y `METADATA.pb`, consultados hoy con WebFetch) |
 
 Total: ≈ 0,33 MB con la variable Next (111,9 KB + 214,8 KB) o ≈ 0,32 MB con las estáticas. Las unidades de H21 no indican si KB son 1000 o 1024 bytes: es un orden de magnitud, no una cifra para el presupuesto fino. `[HECHO]` solo el peso de los archivos; el tamaño tras empaquetar y el costo de carga en un Android de 2 GB no se midieron.
 
@@ -163,7 +163,7 @@ Total: ≈ 0,33 MB con la variable Next (111,9 KB + 214,8 KB) o ≈ 0,32 MB con 
 | Etiquetas de nivel | Atkinson 700 | 13-14 / 1,3 |
 | Título de pantalla | Patrick Hand | 28 / 32 |
 | Encabezado de sección | Patrick Hand | 22 / 28 |
-| Nota de Margo | Patrick Hand | 20 / 26 |
+| Nota al margen | Patrick Hand | 20 / 26 |
 
 Reglas de lectura larga: alineado a la izquierda, sin justificar, sin cursiva en párrafos, 35-60 caracteres por línea (`maxReadingWidth` 680 ya limita), párrafos con espacio ≥ 1× el tamaño y soporte de espaciado de usuario según 1.4.12.
 
@@ -187,39 +187,28 @@ SVG principal: `docs/brand/direcciones/svg/direccion-2-logo.svg` (viewBox 0 0 24
 - **Escenas:** objetos del acto de leer (lápiz, borrador, regla, hoja, marcapáginas, nota adhesiva), no escenas de escuela con personas. Cuando aparecen personas: ropa de diario, sin trajes, sin figura ancestral, de distintos pueblos sin marcadores étnicos exagerados (11.1 LR-7, LR-9); mismo trazo.
 - **Error en lo visual:** una respuesta equivocada se marca con un **círculo a lápiz** (grafito) y una nota de «revisar», **nunca X ni tachón rojo**. Reintentar es **borrar**: la marca se desvanece en 120 ms.
 
-## 8. Mascota: Margo
+## 8. Mascota: LectoBot
 
-**Decisión: sí se propone, con riesgo asumido y con mecanismo de salida.** El concepto la justifica porque el marcapáginas **es** el objeto del margen y es un objeto que **no tiene vida emocional propia**: sirve para señalar dónde vas.
+**Decisión (1-dic-2026): la mascota es LectoBot y reemplaza a Margo.** Esta sección conserva el criterio de la dirección «Margen», pero la mascota propuesta originalmente (un marcapáginas con cara, «Margo») se descartó. El marcapáginas sigue siendo el símbolo de la marca; ya no tiene cara ni nombre propio.
 
-**Qué es.** Un marcapáginas de tinta azul (#17407A) con muesca en V. Cara de **tres trazos**: dos puntos y una línea corta, en hueso (#FFFDF7). No es persona, no es animal: sin etnia, sin ropa, sin traje, sin quetzal, sin figura ancestral. Sin género (la voz usa verbos y primera persona: «Te dejo una nota»).
+**Qué es.** Un robot compacto: cuerpo esférico con un visor y dos ojos, y dos aletas laterales. No es persona ni animal: sin etnia, sin ropa, sin traje, sin quetzal, sin figura ancestral. Sin género (la voz usa verbos y primera persona). Se dibuja en vector (`react-native-svg`) con los colores del sistema de tokens, y se anima con `Animated` (`mobile/src/components/lectobot/`).
 
-**Dónde vive.** En el **margen**, literalmente: al borde de la pantalla o a la izquierda de la lectura. No se coloca encima del texto. Escribe **notas de margen** (Patrick Hand, 20 sp) dentro de la voz de la estrategia (sin sarcasmo, sin exclamación en error, una idea por frase).
+**Vocabulario.** 12 expresiones (neutral, contento, curioso, pensando, sorprendido, confundido, emocionado, triste, somnoliento, guiño, explicando, animando) y 6 animaciones (reposo, saludo, pensando, explicando, celebrando, animando). Si no se indica expresión, cada animación elige la suya.
 
-**Poses (4, fijas; la pose depende de la pantalla, no del resultado):**
+**Dónde vive.** En el margen o al lado de un mensaje corto; no se coloca encima del texto de lectura. Es decorativo: se oculta a los lectores de pantalla y el mensaje importante siempre va en texto.
 
-| Pose | Dibujo | Dónde sale |
-|---|---|---|
-| Lee | puntos mirando abajo-derecha | Lectura, pantalla de lecturas sin publicar |
-| Señala | un pliegue del marcapáginas apunta a una línea | Cuando se sugiere releer un párrafo (pista) |
-| Curioso | inclinada 8°, un trazo de ceja levantado | Pregunta Crítica y bienvenida |
-| Descansa | recta, línea de boca plana | Estados vacíos, sin conexión, sesión cerrada |
-
-**Reglas que se deben cumplir por diseño** (restricciones del brief y de la sección 12.1):
-1. **Ninguna expresión depende de la conducta del estudiante.** Ante acierto y ante error aparece **la misma pose** que ya tenía la pantalla (normalmente «Señala» o «Lee»). No existe pose triste, alegre ni enojada: con solo dos puntos y una línea, el vocabulario de emociones **no existe** (un cambio de cara requeriría rediseñar el asset).
-2. **Ninguna reacción a la ausencia.** Margo no aparece en notificaciones, no «te extraña», no cambia si no abres la app (es una trampa de categoría de 12.1).
-3. **No celebra velocidad ni resultado.** En el cierre, Margo **señala** la idea que quedó entendida, igual para 5/8 que para 8/8.
-4. **No interrumpe.** No aparece durante la respuesta de una pregunta (solo en el margen de retroalimentación) y siempre se puede ocultar.
-5. **Registro C (básico y diversificado, hipótesis de 1.6): Margo viene oculta por defecto**; queda el marcapáginas sin cara como símbolo de la marca. En los registros A/B aparece y se puede ocultar en Ajustes.
-
-**Humor amable (ejemplo de nota):** «Este párrafo es largo, pero se deja leer.» «Aquí el texto dice una cosa y deja entender otra. Ojo.» Siempre sobre el **texto**, nunca sobre el estudiante.
+**Reglas que se deben cumplir por diseño:**
+1. **Acompaña, no evalúa a la persona.** Puede celebrar un cuestionario aprobado y animar a releer cuando no se aprobó, pero el mensaje habla del **texto** («Relee el texto y vuelve cuando quieras»), nunca del estudiante, y no hay expresión de enojo ni castigo.
+2. **Ninguna reacción a la ausencia.** No aparece en notificaciones, no «te extraña», no cambia si no se abre la app.
+3. **No interrumpe.** No aparece durante la respuesta de una pregunta.
+4. **Movimiento respetuoso.** Con «reducir movimiento» del sistema queda una pose estática, sin parpadeo. Hasta 48 dp se omiten los indicadores flotantes.
+5. **Sin pantalla de ajustes que lo oculte, por ahora.** La versión anterior lo ocultaba por defecto en Básicos y Diversificado por riesgo de percibirse infantil; esa regla se eliminó junto con Margo. El riesgo sigue vigente.
 
 **El riesgo, dicho con honestidad.**
-- `[HECHO]` La estrategia (sección 5) la desaconseja y 12.1 la lista como **trampa de categoría** (hipótesis de trabajo sin verificación visual). Esta dirección la propone igualmente y asume que **gana o pierde** por cómo se ejecute la regla 1-2.
-- **Riesgo de edad** `[HIPÓTESIS A VALIDAR]`: un objeto con cara puede leerse como «para niños» a los 14-17. Mitigación: oculta por defecto en registro C y el símbolo funciona sin cara.
-- **Riesgo de asistente intrusivo:** una mascota que comenta cada paso cansa. Mitigación: no aparece en la pregunta, máximo una nota por pantalla.
-- **Riesgo de alcance:** son 4 assets y 4 pantallas con espacio de margen. Es el costo extra propio de esta dirección.
-- **Prueba y criterio de salida:** 6 estudiantes de 7-10 y 6 de 14-17, con 2 pantallas con Margo y 2 sin: «¿para quién es esta app?, ¿te ayuda o te estorba?». Si la mitad o más de los de 14-17 dicen «es para niños», **se conserva solo el marcapáginas sin cara** y se elimina la mascota (la marca sigue intacta).
-- No se verificó que «Margo» esté libre como nombre (búsqueda de anterioridades pendiente).
+- **Riesgo de edad** `[HIPÓTESIS A VALIDAR]`: una mascota puede leerse como «para niños» a los 14-17. Un robot neutro lo reduce frente a un objeto con cara, pero no está medido.
+- **Riesgo de asistente intrusivo:** una mascota que comenta cada paso cansa. Mitigación: no aparece en la pregunta y hay una sola por pantalla.
+- **Prueba pendiente:** 6 estudiantes de 7-10 y 6 de 14-17, con pantallas con y sin LectoBot: «¿para quién es esta app?, ¿te ayuda o te estorba?». Si la mitad o más de los de 14-17 dicen «es para niños», se vuelve a ocultar por grado.
+- No se verificó que «LectoBot» esté libre como nombre (búsqueda de anterioridades pendiente).
 
 ## 9. Iconografía
 
@@ -248,10 +237,10 @@ Estado actual `[HECHO]`: `Badge.tsx` colorea niveles con el mismo `*Bg` de compr
 
 | Pantalla | Cambio propuesto |
 |---|---|
-| **LoginScreen / RegisterScreen** | Fondo papel; logotipo con marcapáginas; título en Patrick Hand: «Hola. Vamos a leer.» Margo «Curioso» a un lado, oculta en registro C. Se retira «Aventura» (la estrategia pide quitar exclamaciones de entusiasmo y la jerga de juego). |
+| **LoginScreen / RegisterScreen** | Fondo papel; logotipo con marcapáginas; título en Patrick Hand: «Hola. Vamos a leer.» LectoBot saluda a un lado. Se retira «Aventura» (la estrategia pide quitar exclamaciones de entusiasmo y la jerga de juego). |
 | **LearningMapScreen** | Las lecturas como **hojas** en una lista vertical; cada `ReadingCard` con el icono de su nivel + etiqueta y «Tramo 2 · Intermedio» como texto; el filtro «Nivel de Comprensión Lector» como tres chips con icono y texto. Sin color de progresión. |
-| **ReaderScreen** | Línea de margen (2 px, decorativa) a la izquierda; texto Atkinson 18 sp sobre papel; los selectores de tamaño ya existen. El aviso `noQuizNotice` pasa a nota de margen. Margo «Lee» en el margen del encabezado, no sobre el texto. |
-| **QuizScreen** | Enunciado Atkinson, opciones con borde #8A826D, etiqueta de nivel arriba. Respuesta equivocada: **círculo a lápiz + «Revisa el párrafo 2»** en naranja quemado, nunca rojo. Reintento: la marca se borra (120 ms). Sin Margo durante la respuesta. |
+| **ReaderScreen** | Línea de margen (2 px, decorativa) a la izquierda; texto Atkinson 18 sp sobre papel; los selectores de tamaño ya existen. El aviso `noQuizNotice` pasa a nota de margen. LectoBot en el margen del encabezado, no sobre el texto. |
+| **QuizScreen** | Enunciado Atkinson, opciones con borde #8A826D, etiqueta de nivel arriba. Respuesta equivocada: **círculo a lápiz + «Revisa el párrafo 2»** en naranja quemado, nunca rojo. Reintento: la marca se borra (120 ms). Sin LectoBot durante la respuesta. |
 | **CelebrationModal** | Se reemplaza el emoji y «¡Excelente trabajo!» por **ideas subrayadas**: aparece una línea de resaltador por cada idea entendida (máx. 5) y una nota: «Entendiste la idea central». Sin puntos como incentivo anunciado (estrategia 1.8). |
 | **ProfileScreen** | Tres filas con icono + «Literal / Inferencial / Crítico» + «N de M lecturas completadas» (cobertura, no dominio, H8) y la página de 5 renglones. |
 | **SyncStatusBanner** | Fondo #454A52, texto #FFFDF7 (8,77:1), nota de margen: «Tus respuestas están guardadas en el teléfono.» |
@@ -264,7 +253,7 @@ Estado actual `[HECHO]`: `Badge.tsx` colorea niveles con el mismo `*Bg` de compr
 - **Paleta:** el azul de marca pasa a #17407A; `color-sidebar-bg` puede ser grafito #22252B; fondo papel. Se mantienen las dos familias de estado: «pendiente» = naranja quemado; **peligro rojo solo en eliminar** (`ConfirmDialog`).
 - **Badge de nivel de pregunta** (`QuestionCard`, `QuestionFormModal`): mismo trío de iconos con etiqueta; se corrige que los niveles de estudiante en las gráficas (`StudentsByLevelChart`) usen un solo tono de grafito con patrón de relleno + etiqueta.
 - **Revisión editorial:** la lógica de «aprobada / borrador / IA» ya usa texto; se agrega icono (marca ✓, lápiz, hoja) para no depender de color.
-- Margo **no aparece** en el admin (público docente/editor, sin necesidad).
+- LectoBot **no aparece** en el admin (público docente/editor, sin necesidad).
 
 ## 12. Relación con la identidad guatemalteca (columna A)
 
@@ -296,9 +285,9 @@ Contra el checklist 6 del anexo 2.8 (16 puntos) y las líneas rojas de 11.1:
 
 - 5. Imita traje o diseño de comunidad: **no** (sin patrones; LR-1).
 - 6. Mezcla culturas o inventa «diseños mayas»: **no** (LR-3, LR-6).
-- 7. Ser sagrado o personaje del Popol Vuh cómico: **no**; Margo es un objeto.
+- 7. Ser sagrado o personaje del Popol Vuh cómico: **no**; LectoBot es un robot.
 - 8. Bandera, escudo o parecido: **no**. Azul, blanco y marfil son comunes; el azul #17407A no se usa junto a blanco en franjas ni con ave (riesgo de lectura «colores patrios»: se evita el par azul + blanco en bandas horizontales). `[INTERPRETACIÓN]`
-- 9. Personas indígenas exageradas o solo como sabio: las ilustraciones con personas usan ropa de diario y vida actual (LR-7, LR-9); Margo no es un «guía ancestral».
+- 9. Personas indígenas exageradas o solo como sabio: las ilustraciones con personas usan ropa de diario y vida actual (LR-7, LR-9); LectoBot no es un «guía ancestral».
 - 10. Avatares/tienda: ningún traje; la tienda de Fase 3 no está en este alcance.
 - 11. Texto en idioma maya: **ninguno**.
 - 1-4, 12-16 (autoría, licencias, anterioridades, IA, consejo, canal, alternativa neutral): **pendientes** de procedimiento del cliente. Licencias tipográficas: OFL 1.1 verificadas (puntos 1-2 cubiertos para las fuentes); marca y logotipo requieren abogado (punto 12). Las ilustraciones de esta dirección son de autoría propia por construcción; si se generan con IA, aplica el punto 13 y debe revisarse.
@@ -330,7 +319,7 @@ Frente a las otras dos direcciones de esta fase (capas y profundidad; cartograf�
 | Subrayar idea entendida (celebración) | 320 ms por línea, escalonadas 120 ms, **máximo 5 líneas** (≈ 800 ms) | cubic-bezier(0.4, 0, 0.2, 1) | aparece de golpe (0 ms), con el mismo mensaje |
 | Borrar respuesta (reintento) | 120 ms, desvanecimiento | lineal | sin transición |
 | Entrada de nota de margen | 220 ms, opacidad + 8 dp de desplazamiento | ease-out | solo opacidad, 0 ms |
-| Cambio de pose de Margo | corte seco, sin animación | n/a | n/a |
+| Cambio de expresión de LectoBot | con «reducir movimiento»: pose fija, sin parpadeo | n/a | n/a |
 
 **La celebración premia comprensión, no velocidad:** el **número de líneas subrayadas es el número de ideas entendidas**, no el tiempo; no hay bono ni mensaje por rapidez. Cierre ≤ 2 s en total, sin confeti, sin sonido, sin destellos. La cantidad nunca se presenta como puntaje: «Subrayaste 4 ideas» es información.
 
@@ -356,13 +345,13 @@ Sin signos de exclamación en el error, sin «incorrecto», sin elogio vacío (e
 | Área | Cambio | Esfuerzo |
 |---|---|---|
 | **Tokens** | Reescribir valores de `mobile.colors` y `admin` en `contracts/design-tokens.json` (misma forma de grupos); agregar `warning*` como grupo en lugar de `pending*`, `progressFill/progressEmpty`; quitar los tokens `goldBg/streakBg` (rosas y oro de gamificación) y reemplazar la rampa de progresión por grafito; regenerar con `pnpm tokens:build`. | Bajo-medio |
-| **Componentes** | `Badge` (separar progresión de comprensión, agregar icono), `ReadingCard`, `CelebrationModal`, `SyncStatusBanner`, `ProfileScreen`, nuevo `LevelIcon`, `ProgressPage` (icono de 5 renglones), `MarginNote`, `Margo`. Admin: `Badge`, `StatCard`, gráfico por nivel. | Medio |
-| **Assets** | 3 íconos de nivel + 1 de progresión + 4 poses de Margo + logotipo + íconos de sello, todos en vector (SVG → path). Texturas: ninguna imagen. | Bajo en peso; medio en dibujo. |
+| **Componentes** | `Badge` (separar progresión de comprensión, agregar icono), `ReadingCard`, `CelebrationModal`, `SyncStatusBanner`, `ProfileScreen`, nuevo `LevelIcon`, `ProgressPage` (icono de 5 renglones), `MarginNote`, `LectoBot`. Admin: `Badge`, `StatCard`, gráfico por nivel. | Medio |
+| **Assets** | 3 íconos de nivel + 1 de progresión + LectoBot (12 expresiones y 6 animaciones) + logotipo + íconos de sello, todos en vector (SVG → path). Texturas: ninguna imagen. | Bajo en peso; medio en dibujo. |
 | **Fuentes** | 2 familias, ≈ 0,33 MB. | Bajo |
 | **Dependencias (requieren consulta, AGENTS.md)** | `react-native-svg` y `expo-font` **no figuran** hoy en `mobile/package.json` (verificado); son necesarias para íconos vectoriales y carga de fuentes. No se instalan aquí. Alternativa sin SVG: íconos como fuente de íconos o PNG, peor para escalado. | Decisión pendiente |
 | **Copy** | Reescribir «¡Bienvenido a tu Aventura!», «¡Buen intento!», «¡Excelente trabajo!»; catálogo de 3 variantes (A/B/C) para bienvenida, acierto y error. | Bajo |
 
-**Riesgo técnico.** (1) Fuentes variables en Expo 54 sin confirmar: mitigado con estáticas. (2) `react-native-svg` agrega un módulo nativo (peso y compatibilidad en gama baja sin medir; el APK <30 MB no se midió). (3) La **imperfección a mano** no se puede lograr con filtros: exige dibujar los paths a mano, con costo de producción. (4) Patrick Hand como fuente de display depende de la carga offline: si falla, cae a la fuente del sistema, y los títulos deben aguantar ese caso. (5) El texto de la nota de Margo debe medirse con tamaños de letra grandes (1.4.12): el layout de margen **debe poder colapsar a una nota en línea** en pantallas angostas.
+**Riesgo técnico.** (1) Fuentes variables en Expo 54 sin confirmar: mitigado con estáticas. (2) `react-native-svg` agrega un módulo nativo (peso y compatibilidad en gama baja sin medir; el APK <30 MB no se midió). (3) La **imperfección a mano** no se puede lograr con filtros: exige dibujar los paths a mano, con costo de producción. (4) Patrick Hand como fuente de display depende de la carga offline: si falla, cae a la fuente del sistema, y los títulos deben aguantar ese caso. (5) El texto de la nota al margen debe medirse con tamaños de letra grandes (1.4.12): el layout de margen **debe poder colapsar a una nota en línea** en pantallas angostas.
 
 ---
 

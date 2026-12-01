@@ -41,7 +41,7 @@ Toda fila marcada ✅ en §3 fue verificada **leyendo el código fuente activo**
 
 ```bash
 # 1. Detección de secretos duros e IPs internas en TODO el repositorio
-git grep -n --untracked -E "192\.168\.|change_this_|cambiar_este_" -- . ':!*node_modules*' ':!SEC_IMPLEMENTATION.md'
+git grep -n --untracked -E "192\.168\.|change_this_|cambiar_este_" -- . ':!*node_modules*' ':!docs/SEC_IMPLEMENTATION.md'
 
 # 2. Verificación de exclusión estricta de archivos de entorno (.env)
 git status --ignored | grep -E "\.env(\.|$)"
@@ -352,7 +352,7 @@ flowchart TD
 
 ```bash
 # Verificación de ausencia de credenciales de prueba en código
-git grep -n --untracked -E "change_this_|cambiar_este_|192\.168\." -- . ':!*node_modules*' ':!SEC_IMPLEMENTATION.md'
+git grep -n --untracked -E "change_this_|cambiar_este_|192\.168\." -- . ':!*node_modules*' ':!docs/SEC_IMPLEMENTATION.md'
 
 # Prueba de arranque seguro: debe fallar si falta el archivo .env
 docker compose --env-file /dev/null config >/dev/null 2>&1 || echo "CORRECTO: Falló arranque sin variables definidas"

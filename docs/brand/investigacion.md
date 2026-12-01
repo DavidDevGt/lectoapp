@@ -110,7 +110,7 @@
 - **Hallazgo:** la afirmación «más del 60 % de los estudiantes leen de manera mecánica sin comprender» no tiene fuente.
 - **Evidencia:** dos búsquedas independientes (con la frase exacta y por tema) no la encontraron en ninguna fuente oficial ni académica. Lo único con «60 %» es una nota de prensa de marzo de 2024 donde una empresa de tutorías dice «hasta el 60 %» para México y Centroamérica.
 - **Cifras oficiales cercanas, que miden otra cosa:** 60,7 % de 3.º en Nivel I (ERCE 2019) **[P]**; 64,47 % de «No Logro» en Graduandos 2024 **[P]**.
-- **Implicación:** sustituir la cifra por una verificable. **Aplicado el 30-nov-2026** en `README.md` (única aparición; el portfolio no la contenía). El 60 % de `PRD.md` es otra métrica (meta de aprobación al primer intento) y no cambia.
+- **Implicación:** sustituir la cifra por una verificable. **Aplicado el 30-nov-2026** en `README.md` (única aparición; el portfolio no la contenía). El 60 % de `docs/PRD.md` es otra métrica (meta de aprobación al primer intento) y no cambia.
 
 ### 4.1 Qué habilidades debe desarrollar la app y cómo representar el aprendizaje (interpretación)
 - **Hecho:** el marco oficial define literal (información explícita), inferencial (información implícita) y crítica (evaluar y juzgar el contenido o los recursos del texto) [P].
@@ -172,7 +172,7 @@
 
 ### 7.1 Conectividad móvil
 - **[NV]:** un borrador cita GSMA (ago-2026) con 5 % de la población sin cobertura y 49 % cubierta que no usa internet móvil; y UNICEF con 8,7 % de hogares rurales con internet frente a 34 % urbanos, sin fuente ni año. **Ninguno se verificó.** Lo único firme es ENCOVI (H12).
-- **Contraste con el PRD (`PRD.md`):** el requisito offline-first y el APK menor de 30 MB están respaldados. El objetivo de «carga de una lectura en 2 s en 3G» no se contradice, pero **no basta como supuesto único**. Los 2 GB de RAM mínimos no se pueden confirmar ni refutar con estas fuentes.
+- **Contraste con el PRD (`docs/PRD.md`):** el requisito offline-first y el APK menor de 30 MB están respaldados. El objetivo de «carga de una lectura en 2 s en 3G» no se contradice, pero **no basta como supuesto único**. Los 2 GB de RAM mínimos no se pueden confirmar ni refutar con estas fuentes.
 
 ---
 

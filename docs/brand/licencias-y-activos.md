@@ -26,4 +26,4 @@ Este archivo se actualiza en el mismo commit que agrega un activo.
 |---|---|---|---|---|
 | — | — | — | — | pendiente |
 
-**Criterio:** los activos gráficos de LectoApp son de **autoría propia**, dibujados como vector (SVG) por el equipo del proyecto. No se usan fotos, ilustraciones, íconos ni patrones de terceros. El nombre «LectoApp», el logotipo y el nombre de la mascota («Margo») **no han pasado búsqueda de anterioridades**; requieren revisión de un abogado antes de registrarse (Decreto 57-2000, art. 20).
+**Criterio:** los activos gráficos de LectoApp son de **autoría propia**, dibujados como vector (SVG) por el equipo del proyecto. No se usan fotos, ilustraciones, íconos ni patrones de terceros. El nombre «LectoApp», el logotipo y el nombre de la mascota («LectoBot») **no han pasado búsqueda de anterioridades**; requieren revisión de un abogado antes de registrarse (Decreto 57-2000, art. 20).

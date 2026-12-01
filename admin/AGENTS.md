@@ -1,6 +1,6 @@
 # admin/ — reglas del panel de administración
 
-Complementa el `AGENTS.md` raíz. Detalle de patrones en `CONVENTIONS.md`.
+Complementa el `AGENTS.md` raíz. Detalle de patrones en `docs/CONVENTIONS.md`.
 
 - Componentes funcionales en `src/components/<dominio>/`; páginas en `src/pages/`. Máximo unas 200 líneas por componente.
 - Estilos con CSS Modules (`*.module.css`) y los tokens de `src/styles/`. Nunca Tailwind.

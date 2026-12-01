@@ -7,7 +7,7 @@ import sanitizeHtml from 'sanitize-html';
  * plano (React escapa por defecto) — así que la política es despojar TODAS
  * las etiquetas en vez de mantener un allowlist de formato. Si en el futuro
  * se agrega un editor rich-text, esta función debe cambiar a un allowlist
- * explícito (ver ARCHITECTURE.md → Registro de Riesgos R-04).
+ * explícito (ver docs/ARCHITECTURE.md → Registro de Riesgos R-04).
  */
 export function sanitizePlainText(input: string): string {
   return sanitizeHtml(input, {

@@ -19,7 +19,7 @@ No escribas el código de producción completo de una vez y después los tests �
 
 ## Convenciones del repo (obligatorias)
 
-- Backend: sigue `CONVENTIONS.md` al pie de la letra — estructura de módulo (`*.controller.ts`, `*.service.ts`, `*.validator.ts`, `*.routes.ts`, `*.types.ts`), patrón Route→Middleware→Validator→Controller→Service→Prisma, clases de error de `shared/errors`, sobre de respuesta `{ success, data, error, meta? }`.
+- Backend: sigue `docs/CONVENTIONS.md` al pie de la letra — estructura de módulo (`*.controller.ts`, `*.service.ts`, `*.validator.ts`, `*.routes.ts`, `*.types.ts`), patrón Route→Middleware→Validator→Controller→Service→Prisma, clases de error de `shared/errors`, sobre de respuesta `{ success, data, error, meta? }`.
 - Nunca pongas lógica de negocio en un controller ni acceso a Prisma fuera de un service.
 - TypeScript estricto, sin `any` salvo en mocks de test (así lo hace el resto del repo).
 - Frontend (admin): componentes funcionales, CSS Modules (nunca Tailwind), hooks de TanStack Query para data fetching, Zustand solo para estado de auth/UI.

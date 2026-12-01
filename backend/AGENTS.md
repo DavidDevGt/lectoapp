@@ -1,6 +1,6 @@
 # backend/ — reglas de la API
 
-Complementa el `AGENTS.md` raíz. Detalle de patrones en `CONVENTIONS.md`.
+Complementa el `AGENTS.md` raíz. Detalle de patrones en `docs/CONVENTIONS.md`.
 
 ## Capas
 
@@ -25,7 +25,7 @@ con Prisma mockeado mediante `tests/helpers/prisma-mock.ts`.
   (`reading.title`, `reading.content`, `question.statement`, `question.explanation`, `question.options[].text`)
   pasa por `sanitizePlainText` (`shared/utils/sanitize-html.ts`) **dentro del service** en `create`/`update`,
   no en el validator. Hoy despoja todas las etiquetas; si algún día existe un editor rich-text, debe pasar a
-  un allowlist explícito (`ARCHITECTURE.md`, R-04).
+  un allowlist explícito (`docs/ARCHITECTURE.md`, R-04).
 - Refresh tokens con rotación, guardados hasheados (`shared/utils/token-hash.ts`).
 
 ## Base de datos (Prisma)

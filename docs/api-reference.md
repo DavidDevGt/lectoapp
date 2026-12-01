@@ -817,7 +817,7 @@ Subir un archivo (imagen de portada de lectura o avatar) a Cloud Storage y obten
 | file | File | Imagen (jpg, png, webp). Máx 5 MB |
 | type | string | `reading-cover` \| `avatar` |
 
-**Response 201 (provider actual: disco local, ver ARCHITECTURE.md ADR-007):**
+**Response 201 (provider actual: disco local, ver docs/ARCHITECTURE.md ADR-007):**
 ```json
 {
   "success": true,

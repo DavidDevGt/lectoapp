@@ -1,7 +1,7 @@
 ---
 name: pipeline
 description: Orquesta el pipeline de 6 subagentes (especificador → codificador → limpiador → arquitecto → hardener → qa) para implementar un feature o cambio de lógica de negocio de LectoApp.
-argument-hint: "<descripción de la tarea o ítem de TASKS.md>"
+argument-hint: "<descripción de la tarea o ítem de docs/TASKS.md>"
 disable-model-invocation: true
 ---
 
