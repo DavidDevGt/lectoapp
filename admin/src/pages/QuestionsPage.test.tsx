@@ -5,16 +5,19 @@ import { toast } from 'sonner';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { readingsService } from '../services/readings.service';
 import { questionsService } from '../services/questions.service';
+import { aiService } from '../services/ai.service';
 import { ApiError } from '../services/api-client';
 import { QuestionsPage } from './QuestionsPage';
 import { AdminQuestion, ReadingDetail } from '../types/api';
 
 vi.mock('../services/readings.service');
 vi.mock('../services/questions.service');
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('../services/ai.service');
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), promise: vi.fn() } }));
 
 const mockedReadingsService = vi.mocked(readingsService, true);
 const mockedQuestionsService = vi.mocked(questionsService, true);
+const mockedAiService = vi.mocked(aiService, true);
 
 const reading: ReadingDetail = {
   id: 'r1',
@@ -63,6 +66,42 @@ describe('QuestionsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockedReadingsService.getById.mockResolvedValue(reading);
+  });
+
+  describe('generación con IA', () => {
+    beforeEach(() => {
+      mockedQuestionsService.listByReading.mockResolvedValue([makeQuestion({ id: 'q1' })]);
+      mockedAiService.generateQuestions.mockResolvedValue([]);
+    });
+
+    it('should ask for multiple choice questions with the main AI button', async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: /^generar con ia/i }));
+
+      expect(mockedAiService.generateQuestions).toHaveBeenCalledWith('r1', 5, 'MULTIPLE_CHOICE');
+    });
+
+    it('should ask for true/false questions with its own button', async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: /generar verdadero.falso/i }));
+
+      expect(mockedAiService.generateQuestions).toHaveBeenCalledWith('r1', 5, 'TRUE_FALSE');
+    });
+
+    it('should disable both AI buttons while a generation is running', async () => {
+      const user = userEvent.setup();
+      mockedAiService.generateQuestions.mockReturnValue(new Promise(() => {}));
+      renderPage();
+
+      await user.click(await screen.findByRole('button', { name: /generar verdadero.falso/i }));
+
+      expect(screen.getByRole('button', { name: /generar verdadero.falso/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /generando|generar con ia/i })).toBeDisabled();
+    });
   });
 
   it('should show the reading title and a back link to readings', async () => {

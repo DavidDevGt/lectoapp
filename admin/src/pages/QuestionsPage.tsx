@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Sparkles, ToggleRight } from 'lucide-react';
 import { toast } from 'sonner';
 import styles from './QuestionsPage.module.css';
 import { useReading, usePublishReading } from '../hooks/useReadings';
@@ -11,7 +11,7 @@ import { QuestionCard } from '../components/questions/QuestionCard';
 import { QuestionFormModal } from '../components/questions/QuestionFormModal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { ApiError } from '../services/api-client';
-import { AdminQuestion, QuestionStatus } from '../types/api';
+import { AdminQuestion, QuestionStatus, QuestionType } from '../types/api';
 import { MIN_APPROVED_QUESTIONS_TO_PUBLISH } from '../utils/publishing';
 import { mutateWithToast } from '../utils/mutationToast';
 
@@ -109,8 +109,8 @@ export function QuestionsPage() {
     });
   };
 
-  const handleGenerateAi = () => {
-    toast.promise(generateAiQuestions.mutateAsync(5), {
+  const handleGenerateAi = (type: QuestionType = 'MULTIPLE_CHOICE') => {
+    toast.promise(generateAiQuestions.mutateAsync({ count: 5, type }), {
       loading: 'Conectando con Ollama IA y generando preguntas…',
       success: 'Preguntas generadas. Quedaron como borrador para que las revises y apruebes.',
       error: (err) =>
@@ -185,10 +185,19 @@ export function QuestionsPage() {
                 type="button"
                 className={styles.aiButton}
                 disabled={generateAiQuestions.isPending}
-                onClick={handleGenerateAi}
+                onClick={() => handleGenerateAi('MULTIPLE_CHOICE')}
               >
                 <Sparkles size={14} aria-hidden="true" />
                 {generateAiQuestions.isPending ? 'Generando con Ollama IA…' : 'Generar con IA (Ollama)'}
+              </button>
+              <button
+                type="button"
+                className={styles.aiButtonSecondary}
+                disabled={generateAiQuestions.isPending}
+                onClick={() => handleGenerateAi('TRUE_FALSE')}
+              >
+                <ToggleRight size={14} aria-hidden="true" />
+                Generar verdadero/falso
               </button>
               <button type="button" className={styles.addButton} onClick={() => setIsAddOpen(true)}>
                 Agregar pregunta
@@ -214,7 +223,7 @@ export function QuestionsPage() {
               <QuestionsEmptyState
                 statusFilter={statusFilter}
                 onAddQuestion={() => setIsAddOpen(true)}
-                onGenerateAi={handleGenerateAi}
+                onGenerateAi={() => handleGenerateAi('MULTIPLE_CHOICE')}
                 isGeneratingAi={generateAiQuestions.isPending}
               />
             </div>
