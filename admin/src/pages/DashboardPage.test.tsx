@@ -206,4 +206,34 @@ describe('DashboardPage', () => {
 
     await waitFor(() => expect(screen.getByText(/supremo/i)).toBeInTheDocument());
   });
+
+  it('organiza el inicio en Resumen, Contenido y Rendimiento, en ese orden', async () => {
+    mockedStatsService.getDashboard.mockResolvedValue(makeStats());
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByRole('heading', { name: /resumen/i })).toBeInTheDocument());
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(['Resumen', 'Contenido', 'Rendimiento']);
+  });
+
+  it('resalta como atención las preguntas pendientes solo cuando hay borradores', async () => {
+    mockedStatsService.getDashboard.mockResolvedValue(makeStats());
+
+    renderPage();
+
+    const pending = await screen.findByRole('article', { name: /pendientes de revisión/i });
+    expect(pending).toHaveAttribute('data-tone', 'attention');
+  });
+
+  it('no resalta las preguntas pendientes cuando no hay borradores', async () => {
+    mockedStatsService.getDashboard.mockResolvedValue(
+      makeStats({ questions: { total: 52, byStatus: { APPROVED: 52, DRAFT: 0 } } }),
+    );
+
+    renderPage();
+
+    const pending = await screen.findByRole('article', { name: /pendientes de revisión/i });
+    expect(pending).not.toHaveAttribute('data-tone', 'attention');
+  });
 });

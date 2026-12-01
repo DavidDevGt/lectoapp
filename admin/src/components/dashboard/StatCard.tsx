@@ -8,11 +8,19 @@ interface StatCardProps {
   hint?: string;
   to?: string;
   icon?: ReactNode;
+  /** `hero`: indicador clave, valor grande. `compact`: dato de apoyo, una sola línea. */
+  size?: 'hero' | 'compact';
+  /** `attention`: algo espera una acción de la persona editora. */
+  tone?: 'attention';
 }
 
-export function StatCard({ label, value, hint, to, icon }: StatCardProps) {
+export function StatCard({ label, value, hint, to, icon, size, tone }: StatCardProps) {
+  const className = [styles.card, size === 'hero' && styles.hero, size === 'compact' && styles.compact, tone === 'attention' && styles.attention]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <article className={styles.card} aria-label={label}>
+    <article className={className} aria-label={label} data-tone={tone}>
       <div className={styles.header}>
         {icon && <span className={styles.icon}>{icon}</span>}
         <p className={styles.label}>{label}</p>

@@ -1,4 +1,12 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1200px;
+}
+
 .greeting {
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
   font-weight: var(--weight-regular);
   margin-bottom: var(--space-1);
@@ -8,7 +16,6 @@
 .subtitle {
   color: var(--color-text-muted);
   font-size: var(--text-base);
-  margin-bottom: var(--space-5);
 }
 
 .sectionTitle {
@@ -18,20 +25,38 @@
   letter-spacing: 0.05em;
   color: var(--color-text-muted);
   margin-bottom: var(--space-3);
-  margin-top: var(--space-4);
 }
 
-.statsGrid {
+.heroGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+}
+
+.compactGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
 }
 
 .chartsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-5);
+  gap: var(--space-4);
+}
+
+@media (min-width: 1000px) {
+  .chartsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .chartWide {
+    grid-column: span 2;
+  }
+
+  .chartFull {
+    grid-column: 1 / -1;
+  }
 }
 
 .skeletonContainer {

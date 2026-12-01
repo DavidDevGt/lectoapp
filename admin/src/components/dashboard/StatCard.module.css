@@ -54,3 +54,64 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* Indicador clave: el valor es lo primero que se lee. */
+.hero {
+  padding: var(--space-5);
+  gap: var(--space-2);
+}
+
+.hero .value {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}
+
+.hero .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-bg);
+}
+
+/* Dato de apoyo: etiqueta y valor en una línea, sin peso visual. */
+.compact {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-sunken);
+  border-color: transparent;
+}
+
+.compact .value {
+  font-size: var(--text-xl);
+}
+
+.compact .label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--text-md);
+}
+
+/* Espera una acción de la persona editora: se distingue por borde, fondo y texto, no solo por color. */
+.attention {
+  background: var(--color-pending-bg);
+  border: 2px solid var(--color-pending-solid);
+}
+
+.attention .label,
+.attention .value {
+  color: var(--color-pending-fg);
+}
+
+.attention .hintLink {
+  color: var(--color-pending-fg);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+}
