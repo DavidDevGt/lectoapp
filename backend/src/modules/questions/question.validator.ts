@@ -56,6 +56,9 @@ export const createQuestionSchema = z
     correctAnswer: z.string().min(1),
     explanation: z.string().optional(),
     order: z.coerce.number().int().min(0).optional(),
+  })
+  .superRefine((data, ctx) => {
+    validateOptionsConsistency(ctx, data.type, data.options, data.correctAnswer);
   });
 
 export const updateQuestionSchema = z

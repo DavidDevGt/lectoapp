@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { updateQuestionSchema } from '../../../src/modules/questions/question.validator';
+import { createQuestionSchema, updateQuestionSchema } from '../../../src/modules/questions/question.validator';
 
 describe('updateQuestionSchema', () => {
   it('should allow a partial update with only statement', () => {
@@ -117,5 +117,38 @@ describe('updateQuestionSchema', () => {
     });
 
     expect(result.success).toBe(true);
+  });
+});
+
+describe('createQuestionSchema', () => {
+  const four = ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id.toUpperCase() }));
+  const base = { statement: '¿Qué buscaba la mujer?', correctAnswer: 'a' };
+
+  it('should accept a valid multiple choice question with 4 options', () => {
+    expect(createQuestionSchema.safeParse({ ...base, type: 'MULTIPLE_CHOICE', options: four }).success).toBe(true);
+  });
+
+  it('should reject a correctAnswer that is not one of the option ids', () => {
+    const result = createQuestionSchema.safeParse({ ...base, correctAnswer: 'z', type: 'MULTIPLE_CHOICE', options: four });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('should reject a multiple choice question that does not have exactly 4 options', () => {
+    const result = createQuestionSchema.safeParse({ ...base, type: 'MULTIPLE_CHOICE', options: four.slice(0, 2) });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('should accept true/false with ids true and false', () => {
+    const options = [{ id: 'true', text: 'Verdadero' }, { id: 'false', text: 'Falso' }];
+
+    expect(createQuestionSchema.safeParse({ ...base, correctAnswer: 'true', type: 'TRUE_FALSE', options }).success).toBe(true);
+  });
+
+  it('should reject true/false with ids other than true and false', () => {
+    const options = [{ id: 'a', text: 'Verdadero' }, { id: 'b', text: 'Falso' }];
+
+    expect(createQuestionSchema.safeParse({ ...base, type: 'TRUE_FALSE', options }).success).toBe(false);
   });
 });

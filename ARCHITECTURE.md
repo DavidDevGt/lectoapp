@@ -362,7 +362,7 @@ Admin (React)              API (Express)                    Ollama (local)      
      ├── POST /api/ai/generate ►│                                │                   │
      │   { readingId, count }   ├── Leer lectura ────────────────────────────────────►│
      │                          │ ◄───────────────────────────────────────────────────┤
-     │                          ├── POST /api/generate ─────────►│                   │
+     │                          ├── POST /api/chat     ─────────►│                   │
      │                          │   (prompt, format: json)       │                   │
      │                          │ ◄── questions[] ───────────────┤                   │
      │                          ├── INSERT Question × N ─────────────────────────────►│
