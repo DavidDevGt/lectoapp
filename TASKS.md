@@ -1,6 +1,6 @@
 # TASKS.md — LectoApp Estado del Proyecto
 
-**Última actualización:** Agosto 2026 — auditoría completa de alineación docs↔código  
+**Última actualización:** Diciembre 2026 — LectoBot reemplaza a Margo en mobile; cierre de código previo a producción  
 **Fase actual:** Fase 1 MVP — Sprints 1–4 completos (backend, panel de admin y app móvil); sigue Sprint 5
 
 ---
@@ -8,7 +8,7 @@
 ## Estado General
 
 ```
-█████████████████░░░ 85% — Backend + Admin panel + App Móvil completos y verificados (408 tests: 211 backend + 138 admin + 59 mobile, coverage thresholds, builds y typecheck limpios) — listos para demo/portafolio, Fase 2 (IA) y Fase 3 (Gamificación)
+█████████████████░░░ 85% — Backend + Admin panel + App Móvil completos y verificados (797 tests: 329 backend + 256 admin + 212 mobile, coverage thresholds, builds y typecheck limpios) — listos para demo/portafolio, Fase 2 (IA) y Fase 3 (Gamificación)
 ```
 
 ---
@@ -102,10 +102,10 @@
 - [x] **🎯 Demo #3: Estudiante completa un reto end-to-end**
 
 ### Sprint 5 — Progreso y Pulimiento (Semana 9–10)
-- [ ] Implementar módulo `progress` en backend
-- [ ] Tracking de intentos (cada quiz attempt se guarda)
-- [ ] Lógica de desbloqueo de niveles
-- [ ] Barra de progreso por nivel de comprensión
+- [x] Implementar módulo `progress` en backend
+- [x] Tracking de intentos (cada quiz attempt se guarda)
+- [x] Lógica de desbloqueo de niveles
+- [x] Barra de progreso por nivel de comprensión
 - [x] Motor offline-first: lecturas en SQLite, cola de intentos con `clientAttemptId` idempotente, sync push/pull y calificación diferida (`mobile/src/offline/`, `GET /api/sync/content`)
 - [ ] Optimización de rendimiento (gama baja)
 - [ ] Testing en dispositivos reales
@@ -152,6 +152,11 @@ Pendiente a propósito, para la Fase 4 (cambiaría el aspecto): escala tipográf
 
 ---
 
+### Mascota (mobile)
+- [x] LectoBot (`mobile/src/components/lectobot/`) reemplaza a Margo en todas las pantallas; `MarginNote` se conserva en su propio archivo
+- [ ] Probar el parpadeo de LectoBot en un Android de gama baja (redibuja la capa del rostro cada 2–6 s, sin driver nativo)
+- [ ] Actualizar `docs/brand/` (siguen mencionando a Margo)
+
 ## 🚫 Bloqueados
 
 | Item | Razón | Acción requerida |
@@ -167,8 +172,8 @@ Pendiente a propósito, para la Fase 4 (cambiaría el aspecto): escala tipográf
 Ninguno de estos bloquea nada — son gaps reales encontrados cruzando cada doc contra el código real, no bugs funcionales. Quedaron documentados con su estado real (✅/🔲/⚠️) en `TECHSTACK.md`, `ARCHITECTURE.md` y `CLAUDE.md` en vez de quedar silenciados.
 
 - [x] **Sanitización de HTML** — implementada. `sanitizePlainText` (`backend/src/shared/utils/sanitize-html.ts`, sobre `sanitize-html`) se llama desde `reading.service.ts`/`question.service.ts` en `create`/`update`, y despoja todas las etiquetas de `reading.title`/`content` y `question.statement`/`explanation`/`options[].text` antes de persistir. 11 tests nuevos (140 backend en total). Ver `ARCHITECTURE.md` → Registro de Riesgos, R-04 (resuelto, con nota del riesgo residual si se agrega un editor rich-text)
-- [ ] **CI/CD no configurado** — no hay `.github/workflows/`, pese a que ya existen 249 tests (140 backend + 109 admin) que deberían gatillar en cada PR. `TECHSTACK.md` ya listaba GitHub Actions como decisión, nunca se implementó
-- [ ] **`husky` + `lint-staged` no instalados** — ningún hook corre antes de commit/push hoy
+- [x] **CI/CD** — `.github/workflows/ci.yml` corre lint, `test:coverage` y build en `backend/` y `admin/`
+- [x] **`husky` + `lint-staged`** — instalados en la raíz (`package.json` solo de herramientas, sin workspace). El hook `pre-commit` corre ESLint sobre los `.ts/.tsx` en staging de `backend/` y `admin/`; mobile no tiene ESLint
 - [x] **Dependencias instaladas sin uso real** — resuelto quitándolas: `@faker-js/faker` (backend) y `date-fns` (admin) removidas de `package.json` vía `pnpm install`; cero referencias reales en el código, confirmado con grep antes de quitarlas
 - [x] **`multer` en `TECHSTACK.md` decía `^1.4`, la versión real instalada es `2.2.0`** (ya corregido en el doc — multer 1→2 es un cambio de API, no un patch trivial, vale la pena tenerlo en cuenta si se toca `upload.middleware.ts`)
 
