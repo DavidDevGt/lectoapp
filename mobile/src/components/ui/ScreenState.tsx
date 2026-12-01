@@ -3,7 +3,7 @@ import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, View } from 're
 import { ApiError, toUserMessage } from '../../api/errors';
 import { borderRadius, colors, layout, shadows, spacing, typography } from '../../theme/colors';
 import { Button } from './Button';
-import { Margo } from '../Margo';
+import { LectoBot } from '../lectobot';
 import { UiIcon } from '../icons/UiIcon';
 
 interface LoadingProps {
@@ -45,7 +45,7 @@ export function ErrorState({ error, onRetry, secondaryAction }: ErrorStateProps)
       <View style={styles.card}>
         <View style={styles.illustration}>
           {isOffline ? (
-            <Margo pose="descansa" size={44} />
+            <LectoBot expression="sleepy" size={44} decorative />
           ) : (
             <UiIcon name="warning" size={40} color={colors.pendingFg} />
           )}
@@ -83,7 +83,7 @@ export function EmptyState({ title, message, action }: EmptyStateProps) {
     <View style={styles.container}>
       <View style={styles.card}>
         <View style={styles.illustration}>
-          <Margo pose="descansa" size={44} />
+          <LectoBot expression="sleepy" size={44} decorative />
         </View>
         <Text style={styles.title} accessibilityRole="header">
           {title}

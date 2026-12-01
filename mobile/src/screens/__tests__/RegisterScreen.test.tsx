@@ -28,7 +28,7 @@ import { RegisterScreen } from '../RegisterScreen';
 const navigation = { goBack: mockGoBack } as never;
 const route = { key: 'Register', name: 'Register' } as never;
 
-const MARGO_NOTE = 'Yo te dejo notas en el margen.';
+const BOT_NOTE = 'Soy LectoBot y te acompaño mientras lees.';
 
 describe('RegisterScreen', () => {
   beforeEach(() => {
@@ -51,24 +51,15 @@ describe('RegisterScreen', () => {
     expect(style.fontWeight).toBeUndefined();
   });
 
-  it('should show the Margo note while the grade is unknown or in primaria', () => {
+  it('should show the LectoBot note for any grade', () => {
     const { getByText, getByRole } = render(
       <RegisterScreen navigation={navigation} route={route} />,
     );
-    expect(getByText(MARGO_NOTE)).toBeTruthy();
+    expect(getByText(BOT_NOTE)).toBeTruthy();
 
-    fireEvent.press(getByRole('combobox', { name: 'Grado escolar' }));
-    fireEvent.press(getByRole('menuitem', { name: 'Primaria (4to–6to)' }));
-    expect(getByText(MARGO_NOTE)).toBeTruthy();
-  });
-
-  it('should hide Margo when the chosen grade is Básicos or Diversificado', () => {
-    const { queryByText, getByRole } = render(
-      <RegisterScreen navigation={navigation} route={route} />,
-    );
     fireEvent.press(getByRole('combobox', { name: 'Grado escolar' }));
     fireEvent.press(getByRole('menuitem', { name: 'Diversificado' }));
-    expect(queryByText(MARGO_NOTE)).toBeNull();
+    expect(getByText(BOT_NOTE)).toBeTruthy();
   });
 
   it('should still validate the name before calling register', () => {

@@ -27,7 +27,7 @@ import { SyncStatusBanner } from '../components/SyncStatusBanner';
 import { isAborted } from '../api/errors';
 import { ReadingCard } from '../components/ReadingCard';
 import { LevelIcon } from '../components/icons/LevelIcon';
-import { Margo, shouldShowMargo } from '../components/Margo';
+import { LectoBot } from '../components/lectobot';
 import { ErrorState, EmptyState, LoadingState } from '../components/ui/ScreenState';
 import type { RootStackParamList, TabParamList } from '../navigation/types';
 
@@ -131,8 +131,6 @@ export function LearningMapScreen({ navigation }: Props) {
 
   const activeFilterLabel =
     COMPREHENSION_FILTERS.find((f) => f.key === filter)?.label ?? 'este nivel';
-  // Aún no se conoce el grado del estudiante en la sesión: Margo aparece por defecto.
-  const showMargo = shouldShowMargo(undefined);
 
   return (
     <View style={styles.container}>
@@ -147,11 +145,9 @@ export function LearningMapScreen({ navigation }: Props) {
             Elige una lectura y responde cuando quieras.
           </Text>
         </View>
-        {showMargo && (
-          <View style={styles.margoColumn}>
-            <Margo pose="curioso" size={32} />
-          </View>
-        )}
+        <View style={styles.botColumn}>
+          <LectoBot expression="curious" size={44} decorative />
+        </View>
       </View>
 
       <SyncStatusBanner />
@@ -268,7 +264,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xs,
   },
-  margoColumn: {
+  botColumn: {
     alignItems: 'center',
   },
   bannerTitle: {

@@ -13,7 +13,8 @@ import {
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { ProgressionLevel, SubmitProgressResult } from '../types/api';
 import { progressionLabel, progressionStep } from './Badge';
-import { Margo, MarginNote, shouldShowMargo } from './Margo';
+import { LectoBot } from './lectobot';
+import { MarginNote } from './MarginNote';
 import { Button } from './ui/Button';
 
 interface CelebrationModalProps {
@@ -118,7 +119,7 @@ export function CelebrationModal({ visible, result, onClose, onRetry }: Celebrat
             )}
 
             <View style={styles.noteRow}>
-              {shouldShowMargo(undefined) && <Margo pose="señala" size={34} />}
+              <LectoBot animation={passed ? 'celebrating' : 'encouraging'} size={44} decorative />
               <View style={styles.noteText}>
                 <MarginNote>
                   {passed ? 'Entendiste la idea central.' : 'Relee el texto y vuelve cuando quieras.'}

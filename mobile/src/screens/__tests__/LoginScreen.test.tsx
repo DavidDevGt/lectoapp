@@ -91,7 +91,7 @@ describe('LoginScreen', () => {
       <LoginScreen navigation={navigation} route={route} />,
     );
     expect(getByRole('header', { name: 'LectoApp' })).toBeTruthy();
-    // Sin saludo, subtítulo, eslogan, nota de Margo ni texto de pie.
+    // Sin saludo, subtítulo, eslogan, nota de LectoBot ni texto de pie.
     expect(queryByText(/Hola. Vamos a leer|Lee con lápiz|Yo te dejo notas|Lee sin internet|Ingresa con tu cuenta/)).toBeNull();
     expect(queryByText(/Aventura|Gamificada|puntos/i)).toBeNull();
     expect(queryByLabelText('Correo escolar o de estudiante')).toBeTruthy();

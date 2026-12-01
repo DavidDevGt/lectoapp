@@ -16,7 +16,8 @@ import { useSync } from '../offline/SyncContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/ui/Button';
-import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
+import { LectoBot } from '../components/lectobot';
+import { MarginNote } from '../components/MarginNote';
 import { UiIcon } from '../components/icons/UiIcon';
 import { ErrorState, LoadingState } from '../components/ui/ScreenState';
 import type { RootStackParamList } from '../navigation/types';
@@ -123,7 +124,7 @@ export function ReaderScreen({ route, navigation }: Props) {
             <Text style={styles.title} accessibilityRole="header">
               {reading.title}
             </Text>
-            {shouldShowMargo(undefined) && <Margo pose="lee" size={30} />}
+            <LectoBot expression="thinking" size={40} decorative />
           </View>
 
           <View style={styles.metaBar}>

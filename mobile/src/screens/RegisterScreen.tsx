@@ -25,7 +25,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { ApiError, toUserMessage } from '../api/errors';
 import { Button } from '../components/ui/Button';
-import { Margo, MarginNote, shouldShowMargo } from '../components/Margo';
+import { LectoBot } from '../components/lectobot';
+import { MarginNote } from '../components/MarginNote';
 import { UiIcon } from '../components/icons/UiIcon';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -115,14 +116,12 @@ export function RegisterScreen({ navigation }: Props) {
               <Text style={styles.heroSubtitle}>
                 Crea tu cuenta para leer, responder y guardar tu avance.
               </Text>
-              {shouldShowMargo(gradeLevel) && (
-                <View style={styles.margoRow}>
-                  <Margo pose="curioso" size={36} />
-                  <View style={styles.margoNote}>
-                    <MarginNote>Yo te dejo notas en el margen.</MarginNote>
-                  </View>
+              <View style={styles.botRow}>
+                <LectoBot animation="greeting" size={44} decorative />
+                <View style={styles.botNote}>
+                  <MarginNote>Soy LectoBot y te acompaño mientras lees.</MarginNote>
                 </View>
-              )}
+              </View>
             </View>
 
             <View style={styles.cardContainer}>
@@ -410,13 +409,13 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: spacing.xs,
   },
-  margoRow: {
+  botRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginTop: spacing.md,
   },
-  margoNote: {
+  botNote: {
     flex: 1,
   },
   cardContainer: {
