@@ -7,7 +7,9 @@
 
 .backLink {
   align-self: flex-start;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   margin-bottom: var(--space-4);
   border: none;
   background: none;
@@ -90,6 +92,9 @@
 }
 
 .metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   background: var(--color-bg-sunken);
   border-radius: 999px;
   padding: 2px 10px;

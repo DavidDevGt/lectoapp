@@ -16,17 +16,17 @@ export default meta;
 const GROUPS: { title: string; note: string; prefix: string[] }[] = [
   {
     title: 'Marca',
-    note: '#0072CE es el azul canónico: es el único de los dos propuestos que supera AA sobre blanco.',
+    note: 'Tinta azul marino sobre papel cálido; el grafito del menú lateral acompaña.',
     prefix: ['--color-brand', '--color-sidebar', '--color-focus'],
   },
   {
     title: 'Nivel de comprensión',
-    note: 'Rampa ordenada cielo → índigo → fucsia. Separación de tono de 43° y 52°, suficiente para distinguirlas a tamaño de badge.',
+    note: 'Resaltadores amarillo, turquesa y rosa. Cada nivel lleva además un icono con forma propia (píldora, nota con pliegue, burbuja): el color nunca es la única señal.',
     prefix: ['--color-literal', '--color-inferential', '--color-critical'],
   },
   {
     title: 'Estado de flujo editorial',
-    note: 'El ámbar es exclusivo de "pendiente de revisión" y contenido generado por IA. Ningún nivel pedagógico lo usa.',
+    note: 'El naranja quemado es exclusivo de "pendiente de revisión" y contenido generado por IA. Ningún nivel pedagógico lo usa.',
     prefix: ['--color-success', '--color-pending', '--color-danger'],
   },
   {
@@ -36,7 +36,7 @@ const GROUPS: { title: string; note: string; prefix: string[] }[] = [
   },
   {
     title: 'Nivel de progresión del estudiante',
-    note: 'Solo se usan en gráficas. Los cinco superan AA sobre blanco y no comparten familia con la escala pedagógica.',
+    note: 'Grafito en cinco intensidades, solo en gráficas y siempre con etiqueta. No comparte colores con los niveles de comprensión.',
     prefix: ['--color-level'],
   },
   {

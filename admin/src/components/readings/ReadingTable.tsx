@@ -3,7 +3,8 @@ import { Pencil, ListChecks, Eye, Send, Archive, RotateCcw } from 'lucide-react'
 import { ReadingListItem } from '../../types/api';
 import styles from './ReadingTable.module.css';
 import { usePublishReading, useArchiveReading, useUnarchiveReading } from '../../hooks/useReadings';
-import { COMPREHENSION_LEVEL_LABEL, READING_STATUS_LABEL } from '../../utils/labels';
+import { READING_STATUS_LABEL } from '../../utils/labels';
+import { LevelBadge } from '../ui/LevelBadge';
 import { mutateWithToast } from '../../utils/mutationToast';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -66,7 +67,9 @@ export function ReadingTable({ readings, isLoading, onEdit }: ReadingTableProps)
           {readings.map((reading) => (
             <tr key={reading.id}>
               <td className={styles.titleCell}>{reading.title}</td>
-              <td>{COMPREHENSION_LEVEL_LABEL[reading.comprehensionLevel]}</td>
+              <td>
+                <LevelBadge level={reading.comprehensionLevel} />
+              </td>
               <td className={styles.numericCell}>{reading.questionsCount}</td>
               <td>
                 <Badge variant={STATUS_BADGE_VARIANT[reading.status]}>

@@ -1,7 +1,7 @@
 .skeleton {
   background-color: var(--color-neutral-200);
   border-radius: var(--radius-md);
-  animation: pulse 1.5s ease-in-out infinite;
+  animation: pulse calc(var(--duration-slow) * 5) ease-in-out infinite;
 }
 
 @keyframes pulse {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import styles from './QuestionsPage.module.css';
 import { useReading, usePublishReading } from '../hooks/useReadings';
@@ -51,14 +52,15 @@ function QuestionsEmptyState({
   return (
     <>
       <p>Esta lectura no tiene preguntas todavía.</p>
-      <div className={styles.actions} style={{ justifyContent: 'center', marginTop: '16px' }}>
+      <div className={`${styles.actions} ${styles.emptyActions}`}>
         <button
           type="button"
           className={styles.aiButton}
           disabled={isGeneratingAi}
           onClick={onGenerateAi}
         >
-          {isGeneratingAi ? '✨ Generando con Ollama IA…' : '✨ Generar 5 preguntas con IA (Ollama)'}
+          <Sparkles size={14} aria-hidden="true" />
+          {isGeneratingAi ? 'Generando con Ollama IA…' : 'Generar 5 preguntas con IA (Ollama)'}
         </button>
         <button type="button" className={styles.addButton} onClick={onAddQuestion}>
           Agregar manualmente
@@ -109,9 +111,12 @@ export function QuestionsPage() {
 
   const handleGenerateAi = () => {
     toast.promise(generateAiQuestions.mutateAsync(5), {
-      loading: '✨ Conectando con Ollama IA y generando preguntas...',
-      success: '✨ ¡Preguntas generadas con éxito por Ollama! Revisa las preguntas en borrador (DRAFT).',
-      error: (err) => (err instanceof ApiError ? err.message : 'Error generando preguntas con Ollama'),
+      loading: 'Conectando con Ollama IA y generando preguntas…',
+      success: 'Preguntas generadas. Quedaron como borrador para que las revises y apruebes.',
+      error: (err) =>
+        err instanceof ApiError
+          ? err.message
+          : 'No se pudieron generar las preguntas. Puedes intentarlo de nuevo o agregarlas a mano.',
     });
   };
 
@@ -135,7 +140,7 @@ export function QuestionsPage() {
   return (
     <div>
       <Link to="/readings" className={styles.backLink}>
-        ← Volver a lecturas
+        <ArrowLeft size={14} aria-hidden="true" /> Volver a lecturas
       </Link>
 
       {isReadingError && (
@@ -182,7 +187,8 @@ export function QuestionsPage() {
                 disabled={generateAiQuestions.isPending}
                 onClick={handleGenerateAi}
               >
-                {generateAiQuestions.isPending ? '✨ Generando con Ollama IA…' : '✨ Generar con IA (Ollama)'}
+                <Sparkles size={14} aria-hidden="true" />
+                {generateAiQuestions.isPending ? 'Generando con Ollama IA…' : 'Generar con IA (Ollama)'}
               </button>
               <button type="button" className={styles.addButton} onClick={() => setIsAddOpen(true)}>
                 Agregar pregunta

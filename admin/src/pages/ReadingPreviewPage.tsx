@@ -1,8 +1,10 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Clock } from 'lucide-react';
 import styles from './ReadingPreviewPage.module.css';
 import { useReading } from '../hooks/useReadings';
 import { ReadingStatus } from '../types/api';
-import { COMPREHENSION_LEVEL_LABEL, PROGRESSION_LEVEL_LABEL } from '../utils/labels';
+import { PROGRESSION_LEVEL_LABEL } from '../utils/labels';
+import { LevelBadge } from '../components/ui/LevelBadge';
 
 const STATUS_PREVIEW_LABEL: Record<ReadingStatus, string> = {
   DRAFT: 'Borrador — no visible para estudiantes',
@@ -18,7 +20,7 @@ export function ReadingPreviewPage() {
   return (
     <div className={styles.page}>
       <button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
-        ← Volver
+        <ArrowLeft size={14} aria-hidden="true" /> Volver
       </button>
 
       {isLoading && <div className={styles.loadingState}>Cargando lectura…</div>}
@@ -44,10 +46,12 @@ export function ReadingPreviewPage() {
               <h1 className={styles.title}>{reading.title}</h1>
 
               <div className={styles.meta}>
-                <span className={styles.metaItem}>{COMPREHENSION_LEVEL_LABEL[reading.comprehensionLevel]}</span>
+                <LevelBadge level={reading.comprehensionLevel} />
                 <span className={styles.metaItem}>{PROGRESSION_LEVEL_LABEL[reading.progressionLevel]}</span>
                 {reading.estimatedTimeMin !== null && (
-                  <span className={styles.metaItem}>⏱ {reading.estimatedTimeMin} min</span>
+                  <span className={styles.metaItem}>
+                    <Clock size={14} aria-hidden="true" /> {reading.estimatedTimeMin} min
+                  </span>
                 )}
               </div>
 

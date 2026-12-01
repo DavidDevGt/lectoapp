@@ -1,5 +1,7 @@
 .backLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   margin-bottom: var(--space-3);
   color: var(--color-brand-fg);
   text-decoration: none;
@@ -164,6 +166,11 @@
   padding: 10px 14px;
   margin-bottom: var(--space-4);
   font-size: var(--text-md);
+}
+
+.emptyActions {
+  justify-content: center;
+  margin-top: var(--space-4);
 }
 
 .emptyState {
