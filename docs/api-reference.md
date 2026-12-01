@@ -951,7 +951,8 @@ Generar preguntas con IA para una lectura. El modelo recibe el título, el conte
 ```json
 {
   "readingId": "clx1234...",
-  "count": 5
+  "count": 5,
+  "type": "MULTIPLE_CHOICE"
 }
 ```
 
@@ -959,6 +960,9 @@ Generar preguntas con IA para una lectura. El modelo recibe el título, el conte
 |-------|------|-------|
 | `readingId` | string | Requerido. Lectura existente y no eliminada |
 | `count` | integer | Opcional, 1–10, por defecto 5 |
+| `type` | string | Opcional: `MULTIPLE_CHOICE` (por defecto) o `TRUE_FALSE`. Una llamada genera un solo tipo; para obtener ambos se hacen dos llamadas |
+
+Las preguntas de `TRUE_FALSE` se rechazan y se reintentan si el enunciado termina en `?` (debe ser una afirmación). Cada pregunta pasa por las mismas reglas que el alta manual; se reintenta hasta 3 veces y se devuelven las válidas que se logren.
 
 **Response 201:** lista de las preguntas creadas, con la forma de `Question` de la sección de Questions
 ```json

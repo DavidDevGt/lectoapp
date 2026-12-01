@@ -163,14 +163,87 @@ describe('AiService: prompt y validación de lo que devuelve la IA', () => {
     expect(user).toMatch(/no uses "todas las anteriores"/i);
   });
 
-  it('guarda como borrador generado por IA las preguntas válidas, incluido verdadero/falso con ids true y false', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([mcQuestion(), tfQuestion()])));
+  it('guarda como borrador generado por IA las preguntas válidas, numeradas a continuación', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([mcQuestion(), mcQuestion()])));
     const { service, create } = build();
 
     const result = await service.generateQuestionsForReading('r1', 2);
 
     expect(result).toHaveLength(2);
-    expect(create.mock.calls[1][0].data).toMatchObject({ type: 'TRUE_FALSE', status: 'DRAFT', isAiGenerated: true, order: 2 });
+    expect(create.mock.calls[1][0].data).toMatchObject({ type: 'MULTIPLE_CHOICE', status: 'DRAFT', isAiGenerated: true, order: 2 });
+  });
+
+  describe('tipo de pregunta: una llamada, un tipo', () => {
+    it('pide solo opción múltiple por defecto, sin mencionar verdadero/falso al modelo', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(answer([mcQuestion()]));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await build().service.generateQuestionsForReading('r1', 1);
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      const user: string = body.messages[1].content;
+      expect(body.format.properties.questions.items.properties.type.enum).toEqual(['MULTIPLE_CHOICE']);
+      expect(user).toMatch(/opción múltiple/i);
+      expect(user).not.toMatch(/TRUE_FALSE|verdadero|falso/i);
+    });
+
+    it('pide solo verdadero/falso cuando se solicita, con ids true y false y sin preguntas', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(answer([tfQuestion()]));
+      vi.stubGlobal('fetch', fetchMock);
+      const { service, create } = build();
+
+      const result = await service.generateQuestionsForReading('r1', 1, 'TRUE_FALSE');
+
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+      const user: string = body.messages[1].content;
+      expect(body.format.properties.questions.items.properties.type.enum).toEqual(['TRUE_FALSE']);
+      expect(user).toMatch(/"true"/);
+      expect(user).toMatch(/afirmación/i);
+      expect(user).not.toMatch(/MULTIPLE_CHOICE/);
+      expect(result).toHaveLength(1);
+      expect(create.mock.calls[0][0].data).toMatchObject({ type: 'TRUE_FALSE', status: 'DRAFT', isAiGenerated: true });
+    });
+
+    it('rechaza y reintenta una afirmación de verdadero/falso que termina en «?»', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(answer([tfQuestion({ statement: '¿La mujer caminaba por las calles empedradas?' })]))
+        .mockResolvedValueOnce(answer([tfQuestion()]));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await build().service.generateQuestionsForReading('r1', 1, 'TRUE_FALSE');
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toMatchObject({ statement: 'La mujer caminaba por las calles empedradas.' });
+    });
+
+    it('rechaza el «?» final aunque lo siga un espacio', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([tfQuestion({ statement: 'La mujer llora por las noches? ' })])));
+
+      await expect(build().service.generateQuestionsForReading('r1', 1, 'TRUE_FALSE')).rejects.toThrow(ExternalServiceError);
+    });
+
+    it('no rechaza una pregunta de opción múltiple que termina en «?»', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer([mcQuestion()])));
+
+      const result = await build().service.generateQuestionsForReading('r1', 1);
+
+      expect(result).toHaveLength(1);
+    });
+
+    it('descarta las preguntas de un tipo distinto al pedido y reintenta', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(answer([tfQuestion()]))
+        .mockResolvedValueOnce(answer([mcQuestion()]));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await build().service.generateQuestionsForReading('r1', 1);
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(result[0]).toMatchObject({ type: 'MULTIPLE_CHOICE' });
+    });
   });
 
   it('reintenta cuando la primera respuesta trae una correctAnswer que no existe entre las opciones', async () => {
@@ -194,7 +267,7 @@ describe('AiService: prompt y validación de lo que devuelve la IA', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(build().service.generateQuestionsForReading('r1', 1)).rejects.toThrow(ExternalServiceError);
+    await expect(build().service.generateQuestionsForReading('r1', 1, 'TRUE_FALSE')).rejects.toThrow(ExternalServiceError);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 

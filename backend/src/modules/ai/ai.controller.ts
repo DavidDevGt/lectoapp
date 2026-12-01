@@ -11,7 +11,7 @@ export class AiController {
     try {
       if (!req.user) throw new AuthenticationError();
       const input = req.body as GenerateQuestionsInput;
-      const questions = await this.aiService.generateQuestionsForReading(input.readingId, input.count);
+      const questions = await this.aiService.generateQuestionsForReading(input.readingId, input.count, input.type);
       const response: ApiResponse<typeof questions> = {
         success: true,
         data: questions,

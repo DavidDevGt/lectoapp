@@ -5,7 +5,7 @@ import { ExternalServiceError, NotFoundError } from '../../shared/errors';
 import { sanitizePlainText } from '../../shared/utils/sanitize-html';
 import { z } from 'zod';
 import { createQuestionSchema } from '../questions/question.validator';
-import { QUESTIONS_JSON_SCHEMA, SYSTEM_PROMPT, buildUserPrompt } from './ai.prompt';
+import { GeneratedQuestionType, SYSTEM_PROMPT, buildQuestionsJsonSchema, buildUserPrompt } from './ai.prompt';
 
 const DEFAULT_OLLAMA_URL = 'http://localhost:11434';
 const OLLAMA_DEFAULT_PORT = '11434';
@@ -80,7 +80,11 @@ export function formatOllamaUrl(rawHost: string): string {
 export class AiService {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async generateQuestionsForReading(readingId: string, count = 5): Promise<Question[]> {
+  async generateQuestionsForReading(
+    readingId: string,
+    count = 5,
+    type: GeneratedQuestionType = 'MULTIPLE_CHOICE',
+  ): Promise<Question[]> {
     const reading = await this.prisma.reading.findFirst({
       where: { id: readingId, deletedAt: null },
     });
@@ -101,7 +105,7 @@ export class AiService {
     const ollamaUrl = formatOllamaUrl(env.OLLAMA_HOST);
     const model = env.OLLAMA_MODEL || 'llama3.2';
 
-    const validQuestions = await this.collectValidQuestions(ollamaUrl, model, reading, count);
+    const validQuestions = await this.collectValidQuestions(ollamaUrl, model, reading, count, type);
 
     const createdQuestions: Question[] = [];
 
@@ -136,14 +140,15 @@ export class AiService {
     model: string,
     reading: GenerationReading,
     count: number,
+    type: GeneratedQuestionType,
   ): Promise<ValidQuestion[]> {
     let best: ValidQuestion[] = [];
 
     for (let attempt = 1; attempt <= MAX_GENERATION_ATTEMPTS && best.length < count; attempt++) {
-      const raw = await this.requestQuestions(ollamaUrl, model, reading, count);
+      const raw = await this.requestQuestions(ollamaUrl, model, reading, count, type);
       const valid = raw.flatMap((candidate) => {
         const parsed = createQuestionSchema.safeParse(candidate);
-        return parsed.success ? [parsed.data] : [];
+        return parsed.success && isAcceptable(parsed.data, type) ? [parsed.data] : [];
       });
 
       if (valid.length > best.length) best = valid.slice(0, count);
@@ -166,6 +171,7 @@ export class AiService {
     model: string,
     reading: GenerationReading,
     count: number,
+    type: GeneratedQuestionType,
   ): Promise<unknown[]> {
     try {
       logger.debug('Conectando a Ollama para generar preguntas', { ollamaUrl, model, count });
@@ -177,9 +183,9 @@ export class AiService {
           stream: false,
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: buildUserPrompt(reading, count) },
+            { role: 'user', content: buildUserPrompt(reading, count, type) },
           ],
-          format: QUESTIONS_JSON_SCHEMA,
+          format: buildQuestionsJsonSchema(type),
           // num_ctx explícito: el contexto por defecto depende de la VRAM y Ollama recorta en silencio
           // lo que no cabe. 4096 es lo que entra en una GPU de 4 GB (8192 falla por memoria); prompt
           // y respuesta comparten ese espacio, por eso num_predict es menor.
@@ -210,6 +216,17 @@ export class AiService {
 
 type ValidQuestion = z.infer<typeof createQuestionSchema>;
 type GenerationReading = Parameters<typeof buildUserPrompt>[0];
+
+/**
+ * Reglas que el esquema del editor no cubre: el tipo debe ser el pedido y una afirmación de
+ * verdadero/falso no puede ser una pregunta (el modelo pequeño a veces escribe «¿…?» con opciones
+ * Verdadero/Falso, que no tienen sentido para el estudiante).
+ */
+function isAcceptable(question: ValidQuestion, requested: GeneratedQuestionType): boolean {
+  if (question.type !== requested) return false;
+  if (requested === 'TRUE_FALSE' && question.statement.trim().endsWith('?')) return false;
+  return true;
+}
 
 /** Con esquema la lista llega en `questions`; se toleran otras formas por si el servidor ignora el esquema. */
 function extractQuestionList(parsed: unknown): unknown[] {
