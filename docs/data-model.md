@@ -251,7 +251,7 @@ model Question {
   options       Json
   correctAnswer String // "a"|"b"|"c"|"d" (MULTIPLE_CHOICE) o "true"|"false" (TRUE_FALSE)
   explanation   String?        @db.Text // Explicación de la respuesta correcta
-  order         Int            @default(0)
+  order         Int            @default(0) // Posición 1..N sin huecos dentro de la lectura: el servicio la asigna al crear y renumera al borrar
   isAiGenerated Boolean        @default(false)
   status        QuestionStatus @default(APPROVED) // Preguntas creadas por IA nacen en DRAFT
 

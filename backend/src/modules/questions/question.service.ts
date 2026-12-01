@@ -49,6 +49,7 @@ export class QuestionService {
 
   async create(readingId: string, input: CreateQuestionInput) {
     await this.assertReadingExists(readingId);
+    const order = input.order ?? (await this.nextOrder(readingId));
 
     return this.prisma.question.create({
       data: {
@@ -58,7 +59,7 @@ export class QuestionService {
         options: input.options.map((option) => ({ ...option, text: sanitizePlainText(option.text) })),
         correctAnswer: input.correctAnswer,
         explanation: input.explanation !== undefined ? sanitizePlainText(input.explanation) : undefined,
-        order: input.order ?? 0,
+        order,
         isAiGenerated: false,
         status: 'APPROVED',
       },
@@ -74,11 +75,16 @@ export class QuestionService {
   }
 
   async delete(readingId: string, id: string): Promise<void> {
-    await this.assertQuestionExists(readingId, id);
+    const question = await this.assertQuestionExists(readingId, id);
     // Borrar una pregunta no deja huella en `updatedAt`; se toca la lectura para que
     // las apps offline vean el cambio en su siguiente sincronización.
     await this.prisma.$transaction([
       this.prisma.question.delete({ where: { id } }),
+      // Las posteriores suben un puesto: la numeración de la lectura sigue siendo 1..N sin huecos.
+      this.prisma.question.updateMany({
+        where: { readingId, order: { gt: question.order } },
+        data: { order: { decrement: 1 } },
+      }),
       this.prisma.reading.update({ where: { id: readingId }, data: { updatedAt: new Date() } }),
     ]);
   }
@@ -91,6 +97,16 @@ export class QuestionService {
     }
 
     return this.prisma.question.update({ where: { id }, data: { status: 'APPROVED' } });
+  }
+
+  /** Siguiente número de la lectura: una pregunta nueva va al final (1 si no hay ninguna). */
+  private async nextOrder(readingId: string): Promise<number> {
+    const last = await this.prisma.question.findFirst({
+      where: { readingId },
+      orderBy: { order: 'desc' },
+      select: { order: true },
+    });
+    return (last?.order ?? 0) + 1;
   }
 
   private async assertReadingExists(readingId: string): Promise<void> {

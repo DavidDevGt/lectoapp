@@ -15,6 +15,7 @@ describe('QuestionService', () => {
         findMany: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
+        updateMany: vi.fn(),
         delete: vi.fn(),
       },
     };
@@ -43,6 +44,26 @@ describe('QuestionService', () => {
       await expect(service.delete('reading-1', 'missing')).rejects.toThrow(NotFoundError);
       expect(prismaMock.question.delete).not.toHaveBeenCalled();
       expect(prismaMock.reading.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('delete (renumeración)', () => {
+    it('should close the gap by shifting down every later question of the same reading', async () => {
+      prismaMock.question.findFirst.mockResolvedValue({ id: 'q2', order: 2 });
+
+      await service.delete('reading-1', 'q2');
+
+      expect(prismaMock.question.updateMany).toHaveBeenCalledWith({
+        where: { readingId: 'reading-1', order: { gt: 2 } },
+        data: { order: { decrement: 1 } },
+      });
+    });
+
+    it('should not renumber anything when the question is not found', async () => {
+      prismaMock.question.findFirst.mockResolvedValue(null);
+
+      await expect(service.delete('reading-1', 'missing')).rejects.toThrow(NotFoundError);
+      expect(prismaMock.question.updateMany).not.toHaveBeenCalled();
     });
   });
 
@@ -111,6 +132,58 @@ describe('QuestionService', () => {
 
       expect(prismaMock.question.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ isAiGenerated: false, status: 'APPROVED' }),
+      });
+    });
+
+    const validInput = {
+      statement: '¿Pregunta?',
+      type: 'MULTIPLE_CHOICE' as const,
+      options: [
+        { id: 'a', text: 'A' },
+        { id: 'b', text: 'B' },
+        { id: 'c', text: 'C' },
+        { id: 'd', text: 'D' },
+      ],
+      correctAnswer: 'a',
+    };
+
+    it('should number the first question of a reading as 1', async () => {
+      prismaMock.reading.findFirst.mockResolvedValue({ id: 'reading-1' });
+      prismaMock.question.findFirst.mockResolvedValue(null);
+      prismaMock.question.create.mockResolvedValue({ id: 'q1' });
+
+      await service.create('reading-1', validInput);
+
+      expect(prismaMock.question.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ order: 1 }),
+      });
+    });
+
+    it('should append after the highest existing order when none is given', async () => {
+      prismaMock.reading.findFirst.mockResolvedValue({ id: 'reading-1' });
+      prismaMock.question.findFirst.mockResolvedValue({ order: 4 });
+      prismaMock.question.create.mockResolvedValue({ id: 'q5' });
+
+      await service.create('reading-1', validInput);
+
+      expect(prismaMock.question.findFirst).toHaveBeenCalledWith({
+        where: { readingId: 'reading-1' },
+        orderBy: { order: 'desc' },
+        select: { order: true },
+      });
+      expect(prismaMock.question.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ order: 5 }),
+      });
+    });
+
+    it('should respect an explicit order', async () => {
+      prismaMock.reading.findFirst.mockResolvedValue({ id: 'reading-1' });
+      prismaMock.question.create.mockResolvedValue({ id: 'q1' });
+
+      await service.create('reading-1', { ...validInput, order: 2 });
+
+      expect(prismaMock.question.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ order: 2 }),
       });
     });
 
