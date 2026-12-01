@@ -154,7 +154,7 @@ Pendiente a propósito, para la Fase 4 (cambiaría el aspecto): escala tipográf
 
 ### Mascota (mobile)
 - [x] LectoBot (`mobile/src/components/lectobot/`) reemplaza a Margo en todas las pantallas; `MarginNote` se conserva en su propio archivo
-- [ ] Probar el parpadeo de LectoBot en un Android de gama baja (redibuja la capa del rostro cada 2–6 s, sin driver nativo)
+- [x] Parpadeo de LectoBot probado en un Android real: fluido (redibuja la capa del rostro cada 2–6 s, sin driver nativo)
 - [ ] Actualizar `docs/brand/` (siguen mencionando a Margo)
 
 ## 🚫 Bloqueados
