@@ -49,15 +49,28 @@ describe('contraste de la paleta', () => {
     ['badge Literal', colors.literalFg, colors.literalBg],
     ['badge Inferencial', colors.inferentialFg, colors.inferentialBg],
     ['badge Crítico', colors.criticalFg, colors.criticalBg],
-    ['badge Principiante', colors.beginner, colors.bgSunken],
-    ['badge Intermedio', colors.intermediate, colors.literalBg],
-    ['badge Avanzado', colors.advanced, colors.inferentialBg],
-    ['badge Experto', colors.expert, colors.criticalBg],
-    ['badge Supremo', colors.supreme, colors.pendingBg],
+    ['etiqueta de progresión', colors.textSecondary, colors.bgSunken],
   ];
 
   it.each(badgePairs)('%s cumple AA para texto normal', (_label, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_NORMAL);
+  });
+
+  const surfaces: [string, string][] = [
+    ['papel', colors.bgApp],
+    ['superficie', colors.bgSurface],
+    ['fondo hundido', colors.bgSunken],
+  ];
+
+  it.each(surfaces)('progressFill y progressEmpty cumplen 3:1 (componente) sobre %s', (_label, bg) => {
+    expect(contrastRatio(colors.progressFill, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+    expect(contrastRatio(colors.progressEmpty, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+  });
+
+  it.each(surfaces)('iconos de nivel (Solid) cumplen 3:1 sobre %s', (_label, bg) => {
+    for (const solid of [colors.literalSolid, colors.inferentialSolid, colors.criticalSolid]) {
+      expect(contrastRatio(solid, bg)).toBeGreaterThanOrEqual(AA_LARGE);
+    }
   });
 
   const largeTextPairs: [string, string, string][] = [

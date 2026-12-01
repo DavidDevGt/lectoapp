@@ -690,27 +690,7 @@
         }
       },
       "_progresion": {
-        "$description": "Progresión: sin color propio, solo grafito. Los cinco nombres quedan como alias de un mismo tono hasta que Badge deje de usarlos",
-        "beginner": {
-          "$value": "{core.neutral.600}",
-          "$type": "color"
-        },
-        "intermediate": {
-          "$value": "{core.neutral.600}",
-          "$type": "color"
-        },
-        "advanced": {
-          "$value": "{core.neutral.600}",
-          "$type": "color"
-        },
-        "expert": {
-          "$value": "{core.neutral.600}",
-          "$type": "color"
-        },
-        "supreme": {
-          "$value": "{core.neutral.600}",
-          "$type": "color"
-        },
+        "$description": "Progresión: sin color propio, solo grafito. El nivel se lee por etiqueta de tramo y página, no por color",
         "progressFill": {
           "$value": "{core.neutral.600}",
           "$type": "color",

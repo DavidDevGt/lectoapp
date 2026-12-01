@@ -52,12 +52,7 @@ export const colors = {
   criticalFg: '#7D1148',
   criticalSolid: '#B3216B',
 
-  // Progresión: sin color propio, solo grafito. Los cinco nombres quedan como alias de un mismo tono hasta que Badge deje de usarlos
-  beginner: '#454A52',
-  intermediate: '#454A52',
-  advanced: '#454A52',
-  expert: '#454A52',
-  supreme: '#454A52',
+  // Progresión: sin color propio, solo grafito. El nivel se lee por etiqueta de tramo y página, no por color
   /** Renglón recorrido (8,26:1 sobre papel). */
   progressFill: '#454A52',
   /** Contorno del renglón pendiente (3,54:1 sobre papel). */

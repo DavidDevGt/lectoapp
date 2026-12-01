@@ -1,20 +1,35 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { borderRadius, colors, spacing } from '../theme/colors';
+import { borderRadius, colors, spacing, typography } from '../theme/colors';
 import { ComprehensionLevel, ProgressionLevel } from '../types/api';
+import { LevelIcon } from './icons/LevelIcon';
+import { ProgressPage } from './ProgressPage';
 
-const COMPREHENSION: Record<ComprehensionLevel, { label: string; bg: string; fg: string }> = {
-  LITERAL: { label: 'Literal', bg: colors.literalBg, fg: colors.literalFg },
-  INFERENTIAL: { label: 'Inferencial', bg: colors.inferentialBg, fg: colors.inferentialFg },
-  CRITICAL: { label: 'Crítico', bg: colors.criticalBg, fg: colors.criticalFg },
+interface ComprehensionTheme {
+  label: string;
+  bg: string;
+  fg: string;
+  solid: string;
+}
+
+const COMPREHENSION: Record<ComprehensionLevel, ComprehensionTheme> = {
+  LITERAL: { label: 'Literal', bg: colors.literalBg, fg: colors.literalFg, solid: colors.literalSolid },
+  INFERENTIAL: {
+    label: 'Inferencial',
+    bg: colors.inferentialBg,
+    fg: colors.inferentialFg,
+    solid: colors.inferentialSolid,
+  },
+  CRITICAL: { label: 'Crítico', bg: colors.criticalBg, fg: colors.criticalFg, solid: colors.criticalSolid },
 };
 
-const PROGRESSION: Record<ProgressionLevel, { label: string; bg: string; fg: string }> = {
-  BEGINNER: { label: 'Principiante', bg: colors.bgSunken, fg: colors.beginner },
-  INTERMEDIATE: { label: 'Intermedio', bg: colors.literalBg, fg: colors.intermediate },
-  ADVANCED: { label: 'Avanzado', bg: colors.inferentialBg, fg: colors.advanced },
-  EXPERT: { label: 'Experto', bg: colors.criticalBg, fg: colors.expert },
-  SUPREME: { label: 'Supremo', bg: colors.pendingBg, fg: colors.supreme },
+/** El nivel nombra el tramo del camino, no a la persona. */
+const PROGRESSION: Record<ProgressionLevel, { label: string; step: number }> = {
+  BEGINNER: { label: 'Principiante', step: 1 },
+  INTERMEDIATE: { label: 'Intermedio', step: 2 },
+  ADVANCED: { label: 'Avanzado', step: 3 },
+  EXPERT: { label: 'Experto', step: 4 },
+  SUPREME: { label: 'Supremo', step: 5 },
 };
 
 export function comprehensionLabel(level: ComprehensionLevel): string {
@@ -29,47 +44,64 @@ type BadgeProps =
   | { type: 'comprehension'; level: ComprehensionLevel; size?: 'sm' | 'md' }
   | { type: 'progression'; level: ProgressionLevel; size?: 'sm' | 'md' };
 
-export function Badge(props: BadgeProps) {
-  const { size = 'md' } = props;
-  const theme =
-    props.type === 'comprehension'
-      ? COMPREHENSION[props.level]
-      : PROGRESSION[props.level];
+export function Badge(props: BadgeProps): React.JSX.Element {
+  const isSmall = props.size === 'sm';
 
-  const fallback = { label: String(props.level), bg: colors.bgSunken, fg: colors.textSecondary };
-  const { label, bg, fg } = theme ?? fallback;
-  const isSmall = size === 'sm';
+  if (props.type === 'comprehension') {
+    const theme = COMPREHENSION[props.level] ?? {
+      label: String(props.level),
+      bg: colors.bgSunken,
+      fg: colors.textSecondary,
+      solid: colors.textSecondary,
+    };
+    return (
+      <View
+        accessible
+        accessibilityLabel={`Nivel de comprensión: ${theme.label}`}
+        style={[styles.badge, { backgroundColor: theme.bg }, isSmall && styles.badgeSmall]}
+      >
+        <LevelIcon level={props.level} size={isSmall ? 16 : 20} color={theme.solid} />
+        <Text style={[styles.text, { color: theme.fg }, isSmall && styles.textSmall]}>
+          {theme.label}
+        </Text>
+      </View>
+    );
+  }
 
+  const progression = PROGRESSION[props.level] ?? { label: String(props.level), step: 1 };
   return (
     <View
       accessible
-      accessibilityLabel={`Nivel ${
-        props.type === 'comprehension' ? 'de comprensión' : 'de estudiante'
-      }: ${label}`}
-      style={[styles.badge, { backgroundColor: bg }, isSmall && styles.badgeSmall]}
+      accessibilityLabel={`Nivel de estudiante: Tramo ${progression.step} de 5, ${progression.label}`}
+      style={[styles.badge, { backgroundColor: colors.bgSunken }, isSmall && styles.badgeSmall]}
     >
-      <Text style={[styles.text, { color: fg }, isSmall && styles.textSmall]}>{label}</Text>
+      <ProgressPage step={progression.step} size={isSmall ? 16 : 20} />
+      <Text style={[styles.text, { color: colors.textSecondary }, isSmall && styles.textSmall]}>
+        {`Tramo ${progression.step} de 5 · ${progression.label}`}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
+    borderRadius: borderRadius.full,
     alignSelf: 'flex-start',
   },
   badgeSmall: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: borderRadius.xs,
   },
   text: {
-    fontSize: 13,
-    fontWeight: '700',
+    ...typography.levelLabel,
   },
   textSmall: {
     fontSize: 11,
+    lineHeight: 15,
   },
 });
